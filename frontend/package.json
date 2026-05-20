@@ -35,14 +35,5 @@
     "postcss": "8.5.14",
     "tailwindcss": "4.3.0",
     "typescript": "6.0.3"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "sharp",
-      "unrs-resolver"
-    ],
-    "overrides": {
-      "postcss": "8.5.14"
-    }
   }
 }
