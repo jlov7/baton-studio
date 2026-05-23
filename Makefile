@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: dev backend frontend check audit test e2e demo frontend-quality validate-mission-pack backup-restore-drill benchmark examples release-gate evidence postgres-smoke fresh-clone-smoke clean
+.PHONY: dev backend frontend check audit test e2e demo frontend-quality validate-mission-pack verify-mission-pack-replay backup-restore-drill benchmark examples release-gate evidence postgres-smoke fresh-clone-smoke clean
 
 dev:
 	@echo "Starting backend + frontend..."
@@ -34,6 +34,9 @@ frontend-quality:
 
 validate-mission-pack:
 	cd backend && uv sync --extra dev && uv run python ../scripts/validate_mission_pack.py ../dist/demo_pack.zip
+
+verify-mission-pack-replay:
+	cd backend && uv sync --extra dev && uv run python ../scripts/verify_mission_pack_replay.py ../dist/demo_pack.zip --out ../dist/mission-pack-replay.json
 
 backup-restore-drill:
 	cd backend && uv sync --extra dev && uv run python ../scripts/backup_restore_drill.py --out ../dist/backup-restore-drill

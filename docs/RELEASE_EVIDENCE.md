@@ -7,8 +7,8 @@ The manifest records:
 - current commit and working tree status
 - Python, uv, Node, pnpm, Docker, and Docker Compose versions
 - collected backend, MCP, and Playwright test counts
-- gates included in the release sequence, including the frontend quality, mission pack schema, backup/restore, benchmark, and examples gates
-- hashes for UI screenshots, demo pack, backup/restore report, benchmark reports, executable example reports, and rendered Docker Compose config
+- gates included in the release sequence, including the frontend quality, mission pack schema, replay, backup/restore, benchmark, and examples gates
+- hashes for UI screenshots, demo pack, mission-pack replay report, backup/restore report, benchmark reports, executable example reports, and rendered Docker Compose config
 - local Docker image IDs for backend and frontend builds
 
 `dist/` is intentionally ignored. The manifest is a per-run evidence artifact, not a committed source file. Generate it from the exact commit being evaluated:

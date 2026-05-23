@@ -6,9 +6,9 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 
 ## Current Position
 
-- Strict autonomous repo score: **91/100** after the May 23, 2026 executable examples pass.
+- Strict autonomous repo score: **92/100** after the May 23, 2026 mission-pack replay verifier pass.
 - Local-first product maturity: strong prototype with production hardening.
-- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly deeper replay/causal invariants, Docker/action security scanning, performance profiling, and live-agent or independent evaluation beyond the deterministic harness.
+- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly Docker/action security scanning, performance profiling, broader UI state coverage, and live-agent or independent evaluation beyond the deterministic harness.
 - Claim boundary: do not claim "world-class", "frontier-grade", "Karpathy-level", or "formally correct" in public copy until the P0 and P1 lists below are closed with evidence.
 
 ## Closed In This Pass
@@ -41,6 +41,7 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 - [x] Added `make benchmark`: deterministic symbolic coordination benchmark, baseline comparison, negative control, JSON output, and Markdown report.
 - [x] Added `make backup-restore-drill`: isolated SQLite mission creation, raw DB backup restore, mission-pack restore, count comparison, hashes, and report artifact.
 - [x] Added `make examples`: API examples against an isolated app and MCP examples against deterministic tool-call mocks.
+- [x] Added `make verify-mission-pack-replay`: deterministic mission-pack replay and invariant verification with a JSON report artifact.
 
 ## Already Shipped
 
@@ -107,8 +108,8 @@ These are autonomous blockers. They do not require external humans, only enginee
 - [x] Add a Postgres compose profile and migration smoke test.
 - [ ] Add OpenTelemetry-compatible trace IDs or structured spans around route, service, event, and DB operations.
 - [ ] Add bounded pagination tests for events, world snapshots, patches, agents, and causal graph queries.
-- [ ] Add event replay determinism tests from exported mission packs.
-- [ ] Add causal invalidation tests for branching graphs, repeated invalidations, and disconnected nodes.
+- [x] Add event replay determinism tests from exported mission packs.
+- [x] Add causal invalidation tests for branching graphs, repeated invalidations, disconnected nodes, and event-time replay state.
 - [ ] Add invariant tests for delete provenance and historical version readability after delete.
 - [x] Add JSON schema validation for exported mission packs in CI.
 - [x] Add a public schema changelog for `mission_pack.schema_version`.
@@ -153,6 +154,7 @@ The current verification surface is good but not yet sufficient for a frontier c
 - `make frontend-quality`: production build, bundle budget, axe checks, and Chromium/Firefox/WebKit quality tests.
 - `make demo`: demo mission pack and production frontend build.
 - `make validate-mission-pack`: JSON Schema and event-taxonomy validation for the generated demo pack.
+- `make verify-mission-pack-replay`: deterministic replay and invariant verification for the generated demo pack.
 - `make backup-restore-drill`: SQLite file backup and mission-pack restore drill with report artifact.
 - `make benchmark`: deterministic symbolic coordination benchmark with JSON and Markdown reports.
 - `make examples`: executable API and MCP examples with JSON artifacts.

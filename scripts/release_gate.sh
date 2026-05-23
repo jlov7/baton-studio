@@ -35,6 +35,9 @@ make demo
 echo "==> mission pack schema validation"
 make validate-mission-pack
 
+echo "==> mission pack replay verification"
+make verify-mission-pack-replay
+
 echo "==> backup and restore drill"
 make backup-restore-drill
 

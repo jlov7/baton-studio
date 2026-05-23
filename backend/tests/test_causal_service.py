@@ -83,6 +83,35 @@ async def test_invalidate_downstream_branching(db: AsyncSession) -> None:
     assert set(invalidated) == {"B", "C", "D"}
 
 
+async def test_invalidate_downstream_ignores_disconnected_nodes(db: AsyncSession) -> None:
+    mid = await _seed_mission(db)
+    await causal_service.add_edge(db, mid, "a", "A", "B", "depends_on")
+    await causal_service.add_edge(db, mid, "a", "B", "C", "depends_on")
+    await causal_service.add_edge(db, mid, "a", "X", "Y", "depends_on")
+
+    invalidated = await causal_service.invalidate_downstream(db, mid, "A", "a")
+    graph = await causal_service.get_graph(db, mid)
+    statuses = {node.node_id: node.status for node in graph.nodes}
+
+    assert set(invalidated) == {"B", "C"}
+    assert statuses["X"] == "valid"
+    assert statuses["Y"] == "valid"
+
+
+async def test_repeated_invalidation_is_idempotent_for_node_status(db: AsyncSession) -> None:
+    mid = await _seed_mission(db)
+    await causal_service.add_edge(db, mid, "a", "A", "B", "depends_on")
+    await causal_service.add_edge(db, mid, "a", "B", "C", "depends_on")
+
+    first = await causal_service.invalidate_downstream(db, mid, "A", "a")
+    second = await causal_service.invalidate_downstream(db, mid, "A", "a")
+    graph = await causal_service.get_graph(db, mid)
+    statuses = {node.node_id: node.status for node in graph.nodes}
+
+    assert first == second
+    assert statuses == {"A": "valid", "B": "stale", "C": "stale"}
+
+
 async def test_invalidate_no_downstream(db: AsyncSession) -> None:
     mid = await _seed_mission(db)
     await causal_service.ensure_node(db, mid, "lone", "evidence")

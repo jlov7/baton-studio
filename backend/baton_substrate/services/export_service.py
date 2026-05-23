@@ -266,7 +266,9 @@ async def export_mission_pack(db: AsyncSession, mission_id: str) -> bytes:
     ]
 
     events_result = await db.execute(
-        select(EventRow).where(EventRow.mission_id == mission_id).order_by(EventRow.ts)
+        select(EventRow)
+        .where(EventRow.mission_id == mission_id)
+        .order_by(EventRow.ts, EventRow.event_id)
     )
     pack["events"] = [
         {

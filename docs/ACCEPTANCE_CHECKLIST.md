@@ -25,6 +25,7 @@ This checklist is the practical definition of done for the current local-first r
 - [x] `make postgres-smoke` verifies the Postgres migration and row-lock path.
 - [x] Production startup refuses to create tables and requires the current Alembic head.
 - [x] Exported demo mission packs are validated against the public JSON Schema.
+- [x] Exported demo mission packs pass deterministic replay and invariant verification.
 - [x] `make backup-restore-drill` proves SQLite backup and mission-pack restore paths.
 - [x] Deterministic coordination benchmark compares Baton Studio against scratchpad and message-passing baselines.
 - [x] API and MCP examples execute in CI and emit JSON artifacts.
@@ -58,3 +59,4 @@ This checklist is the practical definition of done for the current local-first r
 - [x] Backup/restore drill emits a machine-readable report artifact.
 - [x] Benchmark reports are generated as JSON and Markdown artifacts.
 - [x] Example reports are generated for API and MCP execution paths.
+- [x] Mission-pack replay verification emits a machine-readable report artifact.

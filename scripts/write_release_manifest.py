@@ -81,6 +81,7 @@ def main() -> None:
     screenshot_paths = sorted((ROOT / "assets" / "ui").glob("*.png"))
     artifact_paths = screenshot_paths + [
         DIST / "demo_pack.zip",
+        DIST / "mission-pack-replay.json",
         DIST / "backup-restore-drill" / "backup-restore-report.json",
         DIST / "coordination-benchmark.json",
         DIST / "coordination-benchmark.md",
@@ -137,6 +138,7 @@ def main() -> None:
             "make frontend-quality",
             "make demo",
             "make validate-mission-pack",
+            "make verify-mission-pack-replay",
             "make backup-restore-drill",
             "make benchmark",
             "make examples",

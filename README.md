@@ -69,10 +69,11 @@ make e2e      # self-started Playwright suite with isolated test DB; refreshes a
 make demo     # writes dist/demo_pack.zip and builds the frontend
 make frontend-quality # build + bundle budget + Chromium/Firefox/WebKit quality suite
 make validate-mission-pack # validate dist/demo_pack.zip against the mission pack JSON Schema
+make verify-mission-pack-replay # replay-check dist/demo_pack.zip and write dist/mission-pack-replay.json
 make backup-restore-drill # prove SQLite and mission-pack restore paths on an isolated mission
 make benchmark # deterministic coordination benchmark against scratchpad/message-passing baselines
 make examples # execute API and MCP examples and write JSON artifacts
-make release-gate  # audit + check + build + migration + e2e + frontend-quality + demo + schema + backup/restore + benchmark + examples + Docker
+make release-gate  # audit + check + build + migration + e2e + frontend-quality + demo + schema/replay + backup/restore + benchmark + examples + Docker
 make evidence # writes dist/release-evidence.json from current artifacts
 make postgres-smoke # Postgres migration + row-lock integration smoke
 make fresh-clone-smoke # clean clone with isolated cache/home running check + demo
@@ -80,7 +81,7 @@ make fresh-clone-smoke # clean clone with isolated cache/home running check + de
 
 Current quality bar:
 
-- backend tests: 110 passing
+- backend tests: 116 passing
 - MCP tests: 17 passing
 - Playwright E2E: 21 passing
 - Frontend quality: 3 cross-browser projects passing
@@ -90,7 +91,7 @@ Current quality bar:
 
 Frontier claim boundary:
 
-- Current strict autonomous repo score: 91/100 after the May 23, 2026 executable examples pass.
+- Current strict autonomous repo score: 92/100 after the May 23, 2026 mission-pack replay verifier pass.
 - The repo is intentionally not claiming "frontier-grade" or "formally correct" yet. See [docs/FRONTIER_RUBRIC.md](docs/FRONTIER_RUBRIC.md) and [docs/QUALITY_BURN_DOWN.md](docs/QUALITY_BURN_DOWN.md) for the harsher bar and remaining burn-down.
 
 ## Production Mode
@@ -175,6 +176,8 @@ Production responses include:
 
 Mission packs are zip files containing exactly one `mission_pack.json` with `schema_version: 1`. Import validates zip shape, uncompressed size, nested payload shape, duplicate mission IDs, schema version, event types, and event payload schemas before writing. Exported packs are validated against the versioned JSON Schema in [backend/baton_substrate/contracts/mission_pack.schema.json](backend/baton_substrate/contracts/mission_pack.schema.json), with public contract history in [docs/SCHEMA_CHANGELOG.md](docs/SCHEMA_CHANGELOG.md).
 
+Mission packs are also replay-checked. `make verify-mission-pack-replay` verifies deterministic event ordering, mission status replay, patch/entity consistency, event-time causal invalidation, energy balance replay, and baton holder replay, writing `dist/mission-pack-replay.json`. See [docs/REPLAY_INVARIANTS.md](docs/REPLAY_INVARIANTS.md).
+
 Operational recovery is executable. `make backup-restore-drill` creates an isolated SQLite mission, exports a mission pack, restores both a raw SQLite backup and the mission pack into fresh databases, and writes a hash/count report under `dist/backup-restore-drill/`. See [docs/OPERATIONS_RUNBOOK.md](docs/OPERATIONS_RUNBOOK.md).
 
 Benchmarking is deliberately scoped. `make benchmark` compares Baton Studio against scratchpad and message-passing baselines on deterministic symbolic coordination tasks and writes JSON/Markdown reports under `dist/`. It is not independent validation or proof of real-team lift; see [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
@@ -208,6 +211,7 @@ Detailed specs:
 - [docs/DATA_MODEL.md](docs/DATA_MODEL.md)
 - [docs/MCP_SPEC.md](docs/MCP_SPEC.md)
 - [docs/RELEASE_EVIDENCE.md](docs/RELEASE_EVIDENCE.md)
+- [docs/REPLAY_INVARIANTS.md](docs/REPLAY_INVARIANTS.md)
 - [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
 - [docs/UX_SPEC.md](docs/UX_SPEC.md)
 - [docs/ACCEPTANCE_CHECKLIST.md](docs/ACCEPTANCE_CHECKLIST.md)

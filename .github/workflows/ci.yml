@@ -41,6 +41,9 @@ jobs:
       - name: Run executable examples
         run: make examples
 
+      - name: Verify mission-pack replay
+        run: make demo && make validate-mission-pack && make verify-mission-pack-replay
+
       - name: Verify fresh SQLite migration
         run: |
           tmpdir="$(mktemp -d)"
