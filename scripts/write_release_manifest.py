@@ -81,6 +81,7 @@ def main() -> None:
     screenshot_paths = sorted((ROOT / "assets" / "ui").glob("*.png"))
     artifact_paths = screenshot_paths + [
         DIST / "demo_pack.zip",
+        DIST / "repo-hygiene.json",
         DIST / "mission-pack-replay.json",
         DIST / "backup-restore-drill" / "backup-restore-report.json",
         DIST / "coordination-benchmark.json",
@@ -132,6 +133,7 @@ def main() -> None:
         "gates": [
             "make audit",
             "make check",
+            "make repo-hygiene",
             "pnpm --dir frontend build",
             "fresh SQLite alembic upgrade head",
             "make e2e",

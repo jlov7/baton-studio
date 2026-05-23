@@ -19,6 +19,7 @@ This checklist is the practical definition of done for the current local-first r
 - [x] `make dev` is the documented local startup path.
 - [x] `make check` covers backend lint/format/typecheck/tests, frontend audit/lint/typecheck, and MCP tests.
 - [x] `make audit` covers backend, frontend, and MCP dependency audits.
+- [x] `make repo-hygiene` covers high-signal tracked-file secrets, local Markdown links, and GitHub Actions refs.
 - [x] `make e2e` self-starts the browser suite and refreshes screenshots under `assets/ui/`.
 - [x] `make demo` generates `dist/demo_pack.zip` and runs a production frontend build.
 - [x] `make release-gate` runs the full local release sequence.
@@ -60,3 +61,4 @@ This checklist is the practical definition of done for the current local-first r
 - [x] Benchmark reports are generated as JSON and Markdown artifacts.
 - [x] Example reports are generated for API and MCP execution paths.
 - [x] Mission-pack replay verification emits a machine-readable report artifact.
+- [x] Repo hygiene emits a machine-readable report artifact.

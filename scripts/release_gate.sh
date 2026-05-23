@@ -12,6 +12,9 @@ make audit
 echo "==> make check"
 make check
 
+echo "==> repo hygiene"
+make repo-hygiene
+
 echo "==> frontend production build"
 pnpm --dir frontend build
 

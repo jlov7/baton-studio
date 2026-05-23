@@ -32,6 +32,9 @@ jobs:
       - name: Run dependency audits
         run: make audit
 
+      - name: Run repo hygiene
+        run: make repo-hygiene
+
       - name: Run coordination benchmark
         run: make benchmark
 

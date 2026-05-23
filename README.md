@@ -65,6 +65,7 @@ pnpm exec next dev -p 3100
 make dev      # backend + frontend in watch mode
 make check    # backend ruff/format/full mypy/tests + frontend audit/lint/typecheck + MCP tests
 make audit    # backend, frontend, and MCP dependency vulnerability audit
+make repo-hygiene # tracked-file secret scan + local docs links + GitHub Actions policy
 make e2e      # self-started Playwright suite with isolated test DB; refreshes assets/ui/*.png
 make demo     # writes dist/demo_pack.zip and builds the frontend
 make frontend-quality # build + bundle budget + Chromium/Firefox/WebKit quality suite
@@ -88,6 +89,7 @@ Current quality bar:
 - full backend mypy: passing
 - frontend typecheck/lint/build: passing
 - backend/frontend/MCP dependency audits: passing
+- repo hygiene scan: passing
 
 Frontier claim boundary:
 
@@ -184,6 +186,8 @@ Benchmarking is deliberately scoped. `make benchmark` compares Baton Studio agai
 
 Examples are executable. `make examples` runs API examples against an isolated in-process app and MCP examples against deterministic tool-call mocks, writing artifacts under `dist/examples/`. See [docs/EXAMPLES.md](docs/EXAMPLES.md).
 
+Public repo hygiene is executable. `make repo-hygiene` scans tracked files for high-signal secrets, broken local Markdown links, and non-allowlisted GitHub Actions refs, writing `dist/repo-hygiene.json`. See [docs/REPO_HYGIENE.md](docs/REPO_HYGIENE.md).
+
 ## Architecture
 
 ![Architecture](assets/diagrams/architecture.svg)
@@ -211,6 +215,7 @@ Detailed specs:
 - [docs/DATA_MODEL.md](docs/DATA_MODEL.md)
 - [docs/MCP_SPEC.md](docs/MCP_SPEC.md)
 - [docs/RELEASE_EVIDENCE.md](docs/RELEASE_EVIDENCE.md)
+- [docs/REPO_HYGIENE.md](docs/REPO_HYGIENE.md)
 - [docs/REPLAY_INVARIANTS.md](docs/REPLAY_INVARIANTS.md)
 - [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
 - [docs/UX_SPEC.md](docs/UX_SPEC.md)

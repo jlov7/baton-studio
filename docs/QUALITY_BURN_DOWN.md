@@ -8,7 +8,7 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 
 - Strict autonomous repo score: **92/100** after the May 23, 2026 mission-pack replay verifier pass.
 - Local-first product maturity: strong prototype with production hardening.
-- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly Docker/action security scanning, performance profiling, broader UI state coverage, and live-agent or independent evaluation beyond the deterministic harness.
+- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly Docker image vulnerability scanning, performance profiling, broader UI state coverage, and live-agent or independent evaluation beyond the deterministic harness.
 - Claim boundary: do not claim "world-class", "frontier-grade", "Karpathy-level", or "formally correct" in public copy until the P0 and P1 lists below are closed with evidence.
 
 ## Closed In This Pass
@@ -42,6 +42,7 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 - [x] Added `make backup-restore-drill`: isolated SQLite mission creation, raw DB backup restore, mission-pack restore, count comparison, hashes, and report artifact.
 - [x] Added `make examples`: API examples against an isolated app and MCP examples against deterministic tool-call mocks.
 - [x] Added `make verify-mission-pack-replay`: deterministic mission-pack replay and invariant verification with a JSON report artifact.
+- [x] Added `make repo-hygiene`: tracked-file secret scan, local Markdown link checker, GitHub Actions allowlist policy, and JSON report artifact.
 
 ## Already Shipped
 
@@ -124,9 +125,9 @@ These are autonomous blockers. They do not require external humans, only enginee
 - [ ] Add design-system documentation for tokens, state colors, spacing, motion, and component states.
 - [ ] Add a public performance profile with before/after numbers and budgets.
 - [ ] Add Docker image vulnerability scanning.
-- [ ] Pin or policy-check GitHub Actions dependencies.
-- [ ] Add secret scanning to the release gate.
-- [ ] Add docs link checking to the release gate.
+- [x] Pin or policy-check GitHub Actions dependencies.
+- [x] Add secret scanning to the release gate.
+- [x] Add docs link checking to the release gate.
 - [ ] Add a `CITATION.cff` if the project is positioned as a research artifact.
 
 ## P2: Required For 100/100
@@ -148,6 +149,7 @@ The current verification surface is good but not yet sufficient for a frontier c
 
 - `make check`: backend lint, format check, full mypy, backend tests, frontend audit/lint/typecheck, MCP tests.
 - `make audit`: backend, frontend, and MCP dependency vulnerability audit.
+- `make repo-hygiene`: high-signal tracked-file secret scan, local Markdown link check, and GitHub Actions allowlist policy.
 - `pnpm --dir frontend build`: frontend production build.
 - Fresh SQLite `alembic upgrade head`.
 - `make e2e`: browser E2E and screenshot refresh.
