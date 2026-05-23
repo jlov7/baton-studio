@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ReactFlowProvider } from "@xyflow/react";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { useMissionContext } from "@/lib/state/MissionContext";
@@ -13,7 +14,10 @@ import type { CausalNodeDetail } from "@/lib/api/types";
 
 export default function GraphPage() {
   const { mission, graph } = useMissionContext();
-  const { openInspector } = useInspector();
+  const { openInspector, closeInspector } = useInspector();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [lens, setLens] = useState("all");
   const [query, setQuery] = useState("");
 
@@ -46,7 +50,7 @@ export default function GraphPage() {
     };
   }, [graph, lens, query]);
 
-  const handleNodeClick = useCallback(
+  const openNodeInspector = useCallback(
     (node: CausalNodeDetail) => {
       openInspector(
         node.label,
@@ -77,6 +81,28 @@ export default function GraphPage() {
     },
     [openInspector],
   );
+
+  const handleNodeClick = useCallback(
+    (node: CausalNodeDetail) => {
+      openNodeInspector(node);
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("node", node.node_id);
+      router.push(`${pathname}?${params.toString()}`);
+    },
+    [openNodeInspector, pathname, router, searchParams],
+  );
+
+  useEffect(() => {
+    const nodeId = searchParams.get("node");
+    if (!nodeId) {
+      closeInspector();
+      return;
+    }
+    const node = graph?.nodes.find((item) => item.node_id === nodeId);
+    if (node) {
+      openNodeInspector(node);
+    }
+  }, [closeInspector, graph?.nodes, openNodeInspector, searchParams]);
 
   if (!mission) {
     return (

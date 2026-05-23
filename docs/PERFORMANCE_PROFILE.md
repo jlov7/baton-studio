@@ -24,4 +24,4 @@ Current local budgets:
 | Mission export p95 | 300 ms |
 | Demo start max | 6,000 ms |
 
-This profile is a smoke gate, not a production load test. It proves the local demo path and core read APIs stay inside explicit budgets on the current machine/CI class. Production SLOs need deployed-environment load testing before any public SaaS claim.
+This profile is a smoke gate, not a production load test. It proves the local demo path and core read APIs stay inside explicit budgets on the current machine/CI class. Production SLO targets are documented in [SLO_TARGETS.md](SLO_TARGETS.md), but they still need deployed-environment load testing before any public SaaS claim.

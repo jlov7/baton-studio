@@ -88,7 +88,7 @@ Current quality bar:
 
 - backend tests: 121 passing
 - MCP tests: 17 passing
-- Playwright E2E: 21 passing
+- Playwright E2E: 28 passing
 - Frontend quality: 3 cross-browser projects passing
 - full backend mypy: passing
 - frontend typecheck/lint/build: passing
@@ -101,7 +101,7 @@ Current quality bar:
 
 Frontier claim boundary:
 
-- Current strict autonomous repo score: 93/100 after the May 23, 2026 Docker image scan and static frontend container pass.
+- Current strict autonomous repo score: 95/100 after the May 23, 2026 UI-state, sample-fixture, and reproduction hardening pass.
 - The repo is intentionally not claiming "frontier-grade" or "formally correct" yet. See [docs/FRONTIER_RUBRIC.md](docs/FRONTIER_RUBRIC.md) and [docs/QUALITY_BURN_DOWN.md](docs/QUALITY_BURN_DOWN.md) for the harsher bar and remaining burn-down.
 
 ## Production Mode
@@ -192,13 +192,15 @@ Mission packs are also replay-checked. `make verify-mission-pack-replay` verifie
 
 Operational recovery is executable. `make backup-restore-drill` creates an isolated SQLite mission, exports a mission pack, restores both a raw SQLite backup and the mission pack into fresh databases, and writes a hash/count report under `dist/backup-restore-drill/`. See [docs/OPERATIONS_RUNBOOK.md](docs/OPERATIONS_RUNBOOK.md).
 
-Benchmarking is deliberately scoped. `make benchmark` compares Baton Studio against scratchpad and message-passing baselines on deterministic symbolic coordination tasks and writes JSON/Markdown reports under `dist/`. It is not independent validation or proof of real-team lift; see [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+Benchmarking is deliberately scoped. `make benchmark` compares Baton Studio against scratchpad and message-passing baselines on deterministic symbolic coordination tasks, including adversarial negative controls, and writes JSON/Markdown reports under `dist/`. It is not independent validation or proof of real-team lift; see [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 Examples are executable. `make examples` runs API examples against an isolated in-process app and MCP examples against deterministic tool-call mocks, writing artifacts under `dist/examples/`. See [docs/EXAMPLES.md](docs/EXAMPLES.md).
 
 Public repo hygiene is executable. `make repo-hygiene` scans tracked files for high-signal secrets, broken local Markdown links, and non-allowlisted GitHub Actions refs, writing `dist/repo-hygiene.json`. See [docs/REPO_HYGIENE.md](docs/REPO_HYGIENE.md).
 
 Performance profiling is executable. `make performance-profile` writes frontend bundle budgets and in-process backend API timing data to `dist/performance-profile.json`. See [docs/PERFORMANCE_PROFILE.md](docs/PERFORMANCE_PROFILE.md).
+
+Independent reproduction is documented in [docs/REPRODUCTION.md](docs/REPRODUCTION.md). Local and production SLO targets are documented in [docs/SLO_TARGETS.md](docs/SLO_TARGETS.md).
 
 Docker image verification is executable. `docker compose build && make docker-image-scan && make docker-smoke` scans built backend/frontend images for high and critical known CVEs, then runs random-port backend readiness and frontend deep-link smoke checks. See [docs/DOCKER_IMAGE_SCAN.md](docs/DOCKER_IMAGE_SCAN.md).
 
@@ -222,17 +224,21 @@ Detailed specs:
 
 - [PRODUCT.md](PRODUCT.md)
 - [DESIGN.md](DESIGN.md)
+- [CITATION.cff](CITATION.cff)
 - [docs/FRONTIER_RUBRIC.md](docs/FRONTIER_RUBRIC.md)
 - [docs/QUALITY_BURN_DOWN.md](docs/QUALITY_BURN_DOWN.md)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - [docs/API_SPEC.md](docs/API_SPEC.md)
 - [docs/DATA_MODEL.md](docs/DATA_MODEL.md)
+- [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)
 - [docs/DOCKER_IMAGE_SCAN.md](docs/DOCKER_IMAGE_SCAN.md)
 - [docs/MCP_SPEC.md](docs/MCP_SPEC.md)
 - [docs/PERFORMANCE_PROFILE.md](docs/PERFORMANCE_PROFILE.md)
 - [docs/RELEASE_EVIDENCE.md](docs/RELEASE_EVIDENCE.md)
+- [docs/REPRODUCTION.md](docs/REPRODUCTION.md)
 - [docs/REPO_HYGIENE.md](docs/REPO_HYGIENE.md)
 - [docs/REPLAY_INVARIANTS.md](docs/REPLAY_INVARIANTS.md)
+- [docs/SLO_TARGETS.md](docs/SLO_TARGETS.md)
 - [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
 - [docs/UX_SPEC.md](docs/UX_SPEC.md)
 - [docs/ACCEPTANCE_CHECKLIST.md](docs/ACCEPTANCE_CHECKLIST.md)
@@ -267,6 +273,7 @@ frontend/       Next.js control-room app, typed API client, Playwright suite
 mcp_server/     Stdio MCP bridge that proxies to the backend HTTP API
 assets/         Brand assets, diagrams, generated UI screenshots
 docs/           Product, architecture, API, UX, MCP, troubleshooting, acceptance docs
+fixtures/       Public sample-mission expectations and deterministic fixture metadata
 scripts/        Repo utilities such as diagram rendering
 ```
 

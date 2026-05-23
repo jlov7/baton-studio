@@ -9,7 +9,7 @@ This checklist is the practical definition of done for the current local-first r
 - [x] Mission Control summarizes status, energy, baton, recent events, and next actions.
 - [x] World Model view shows typed entities and version history.
 - [x] Causal Graph view shows nodes, edges, lenses, search, and inspector context.
-- [x] Timeline view shows events and replay controls.
+- [x] Timeline view shows events and paused/resumed/scrubbed replay controls.
 - [x] Export Mission Pack produces a zip that can be re-imported.
 - [x] Stale frontend mission state recovers after a backend reset.
 - [x] Mobile layout avoids horizontal overflow in the covered E2E viewport.
@@ -33,6 +33,7 @@ This checklist is the practical definition of done for the current local-first r
 - [x] Exported demo mission packs pass deterministic replay and invariant verification.
 - [x] `make backup-restore-drill` proves SQLite backup and mission-pack restore paths.
 - [x] Deterministic coordination benchmark compares Baton Studio against scratchpad and message-passing baselines.
+- [x] Deterministic sample-mission expectations assert known demo world, graph, and event state.
 - [x] API and MCP examples execute in CI and emit JSON artifacts.
 
 ## Integration Acceptance
@@ -48,7 +49,7 @@ This checklist is the practical definition of done for the current local-first r
 - [x] Baton ownership, queue, and energy state are visible in the HUD.
 - [x] Timeline event types have distinct state styling.
 - [x] Empty states provide a direct next action.
-- [x] Graph search, graph lenses, timeline replay, export flow, and stale mission recovery have Playwright coverage.
+- [x] Empty, loading, error, offline backend, stale mission, unauthorized production, graph search/lenses/counts, route-scoped inspectors, timeline replay, export flow, mobile overflow, and stale mission recovery have Playwright coverage.
 
 ## Not Yet Frontier Acceptance
 
@@ -69,3 +70,4 @@ This checklist is the practical definition of done for the current local-first r
 - [x] Performance profiling emits a machine-readable report artifact.
 - [x] Docker image scanning emits a machine-readable report artifact.
 - [x] Docker runtime smoke emits a machine-readable report artifact.
+- [x] Public design-system, SLO, citation, and independent reproduction docs exist.

@@ -17,6 +17,8 @@ Current benchmark fixture:
 
 - `benchmarks/coordination/tasks.json`
 
+The fixture contains six tasks: two positive coordination tasks, one linear negative control, and three adversarial negative controls for invalid claims, conflicting causal chains, and misleading energy budgets. The adversarial controls are intentionally scored equally across protocols so the benchmark cannot reward Baton Studio for cases where the substrate should not add unique value.
+
 Protocols compared:
 
 - `scratchpad`

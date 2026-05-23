@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use Baton Studio in research or public evaluation, cite this repository."
+title: "Baton Studio"
+authors:
+  - family-names: "Lovell"
+    given-names: "Jason"
+type: software
+license: MIT
+repository-code: "https://github.com/jlov7/baton-studio"
+url: "https://github.com/jlov7/baton-studio"
+version: "0.1.0"
+date-released: "2026-05-23"

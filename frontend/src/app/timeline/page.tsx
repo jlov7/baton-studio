@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Pause, Play } from "@phosphor-icons/react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { useMissionContext } from "@/lib/state/MissionContext";
 import { useInspector } from "@/components/layout/InspectorDrawer";
@@ -13,9 +15,13 @@ import type { EventEnvelope } from "@/lib/api/types";
 
 export default function TimelinePage() {
   const { mission, events } = useMissionContext();
-  const { openInspector } = useInspector();
+  const { openInspector, closeInspector } = useInspector();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [filter, setFilter] = useState("all");
   const [replayIndex, setReplayIndex] = useState(Number.MAX_SAFE_INTEGER);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   const filteredEvents = useMemo(() => {
     if (filter === "all") return events;
@@ -23,13 +29,15 @@ export default function TimelinePage() {
   }, [events, filter]);
 
   const replayPosition = Math.min(replayIndex, filteredEvents.length);
+  const playbackActive = isPlaying && replayPosition < filteredEvents.length;
   const visibleEvents = filteredEvents.slice(0, replayPosition);
   const handleFilterChange = useCallback((nextFilter: string) => {
     setFilter(nextFilter);
     setReplayIndex(Number.MAX_SAFE_INTEGER);
+    setIsPlaying(false);
   }, []);
 
-  const handleEventClick = useCallback(
+  const openEventInspector = useCallback(
     (event: EventEnvelope) => {
       openInspector(
         event.type,
@@ -62,6 +70,47 @@ export default function TimelinePage() {
     [openInspector],
   );
 
+  const handleEventClick = useCallback(
+    (event: EventEnvelope) => {
+      openEventInspector(event);
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("event", event.event_id);
+      router.push(`${pathname}?${params.toString()}`);
+    },
+    [openEventInspector, pathname, router, searchParams],
+  );
+
+  useEffect(() => {
+    const eventId = searchParams.get("event");
+    if (!eventId) {
+      closeInspector();
+      return;
+    }
+    const event = events.find((item) => item.event_id === eventId);
+    if (event) {
+      openEventInspector(event);
+    }
+  }, [closeInspector, events, openEventInspector, searchParams]);
+
+  useEffect(() => {
+    if (!playbackActive) return;
+
+    const timeout = window.setTimeout(() => {
+      setReplayIndex((current) => Math.min(current + 1, filteredEvents.length));
+    }, 350);
+    return () => window.clearTimeout(timeout);
+  }, [filteredEvents.length, playbackActive]);
+
+  const handlePlaybackToggle = useCallback(() => {
+    if (playbackActive) {
+      setIsPlaying(false);
+      return;
+    }
+    if (filteredEvents.length === 0) return;
+    setReplayIndex((current) => (current >= filteredEvents.length ? 0 : current));
+    setIsPlaying(true);
+  }, [filteredEvents.length, playbackActive]);
+
   if (!mission) {
     return (
       <EmptyState
@@ -91,6 +140,18 @@ export default function TimelinePage() {
         />
         <div className="flex items-center gap-3 border-b border-white/[0.08] bg-[#0b0d10]/70 px-4 py-2">
           <span className="text-[11px] font-semibold uppercase text-zinc-500">Replay</span>
+          <button
+            type="button"
+            onClick={handlePlaybackToggle}
+            aria-label={playbackActive ? "Pause replay" : "Play replay"}
+            className="focus-ring inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.08] bg-zinc-950 text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-zinc-100"
+          >
+            {playbackActive ? (
+              <Pause size={13} weight="fill" />
+            ) : (
+              <Play size={13} weight="fill" />
+            )}
+          </button>
           <input
             aria-label="Replay position"
             type="range"

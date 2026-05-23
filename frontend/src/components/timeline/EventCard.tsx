@@ -16,6 +16,8 @@ export function EventCard({ event, onClick }: EventCardProps) {
   return (
     <button
       onClick={onClick}
+      data-testid="event-card"
+      data-event-id={event.event_id}
       className={cn(
         "focus-ring flex w-full items-start gap-3 rounded-md px-4 py-2.5 text-left transition-colors hover:bg-white/[0.04]",
         colors.bg,

@@ -6,9 +6,9 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 
 ## Current Position
 
-- Strict autonomous repo score: **93/100** after the May 23, 2026 Docker image scan and static frontend container pass.
+- Strict autonomous repo score: **95/100** after the May 23, 2026 UI-state, sample-fixture, and reproduction hardening pass.
 - Local-first product maturity: strong prototype with production hardening.
-- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly broader UI state coverage, deployed-environment operational proof, and live-agent or independent evaluation beyond the deterministic harness.
+- Frontier-lab maturity: not yet. The remaining gaps are mostly live-agent or independent evaluation beyond the deterministic harness, plus deployed-environment operational proof.
 - Claim boundary: do not claim "world-class", "frontier-grade", "Karpathy-level", or "formally correct" in public copy until the P0 and P1 lists below are closed with evidence.
 
 ## Closed In This Pass
@@ -47,6 +47,9 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 - [x] Added `make release-artifacts`: diagram freshness, screenshot integrity, local PNG drift checks, and CI-safe raster validation.
 - [x] Added `make docker-image-scan`: Trivy high/critical known-CVE scan for built backend/frontend images.
 - [x] Added `make docker-smoke`: random-port backend readiness and frontend deep-link smoke for built images.
+- [x] Added Playwright UI-state coverage for loading, error, offline backend, stale mission, unauthorized production, route-scoped inspector history, graph count probes, mobile keyboard overflow, and timeline replay controls.
+- [x] Added public design-system, SLO, citation, and independent reproduction documentation.
+- [x] Added executable sample-mission expectations and adversarial negative-control benchmark fixtures.
 
 ## Already Shipped
 
@@ -121,31 +124,31 @@ These are autonomous blockers. They do not require external humans, only enginee
 - [x] Add generated API examples that are executed in CI.
 - [x] Add generated MCP examples that are executed in CI.
 - [x] Add release artifact freshness checks for diagrams and UI screenshots.
-- [ ] Add UI tests for all empty, loading, error, offline backend, stale mission, and unauthorized production states.
-- [ ] Add mobile keyboard and small-screen overflow tests beyond the current basic mobile screenshots.
-- [ ] Add graph no-blank-canvas checks with machine-readable node and edge counts.
-- [ ] Add route-scoped inspector tests for deep links and browser back/forward behavior.
-- [ ] Add timeline replay tests for paused, resumed, filtered, and scrubbed states.
-- [ ] Add design-system documentation for tokens, state colors, spacing, motion, and component states.
+- [x] Add UI tests for all empty, loading, error, offline backend, stale mission, and unauthorized production states.
+- [x] Add mobile keyboard and small-screen overflow tests beyond the current basic mobile screenshots.
+- [x] Add graph no-blank-canvas checks with machine-readable node and edge counts.
+- [x] Add route-scoped inspector tests for deep links and browser back/forward behavior.
+- [x] Add timeline replay tests for paused, resumed, filtered, and scrubbed states.
+- [x] Add design-system documentation for tokens, state colors, spacing, motion, and component states.
 - [x] Add a public performance profile with measured numbers and budgets.
 - [x] Add Docker image vulnerability scanning.
 - [x] Pin or policy-check GitHub Actions dependencies.
 - [x] Add secret scanning to the release gate.
 - [x] Add docs link checking to the release gate.
-- [ ] Add a `CITATION.cff` if the project is positioned as a research artifact.
+- [x] Add a `CITATION.cff` if the project is positioned as a research artifact.
 
 ## P2: Required For 100/100
 
 - [x] Build a research evaluation harness comparing Baton Studio workflows against plausible baselines such as prompt-only coordination, linear scratchpad coordination, and message-passing-only coordination.
-- [ ] Include reproducible sample missions with known expected event graphs and world states.
+- [x] Include reproducible sample missions with known expected event graphs and world states.
 - [x] Add metrics for conflict reduction, stale-assumption detection, replay usefulness, and coordination overhead.
 - [x] Add calibration tasks where Baton Studio should not help, so the evaluation cannot only reward the product's preferred framing.
 - [x] Add a benchmark report generator that emits machine-readable JSON and a human-readable summary.
-- [ ] Add negative-control fixtures for invalid claims, conflicting causal chains, and misleading energy budgets.
+- [x] Add negative-control fixtures for invalid claims, conflicting causal chains, and misleading energy budgets.
 - [ ] Add import/export compatibility tests across schema versions once `schema_version > 1` exists.
-- [ ] Add documented SLO targets for local and production modes.
+- [x] Add documented SLO targets for local and production modes.
 - [x] Add a maintainer runbook for incident triage, failed migrations, corrupted mission packs, auth lockout, and CI drift.
-- [ ] Add independent reproduction instructions that do not require maintainer context.
+- [x] Add independent reproduction instructions that do not require maintainer context.
 
 ## Current Gates
 

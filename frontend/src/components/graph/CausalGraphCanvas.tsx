@@ -40,7 +40,12 @@ export function CausalGraphCanvas({ graph, onNodeClick }: CausalGraphCanvasProps
   );
 
   return (
-    <div className="h-full w-full">
+    <div
+      className="h-full w-full"
+      data-testid="causal-graph-canvas"
+      data-node-count={graph.nodes.length}
+      data-edge-count={graph.edges.length}
+    >
       <ReactFlow
         nodes={nodes}
         edges={edges}

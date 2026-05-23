@@ -41,6 +41,7 @@ interface MissionState {
   wsStatus: "connecting" | "connected" | "disconnected";
   loading: boolean;
   error: string | null;
+  errorStatus: number | null;
   setMissionId: (id: string | null) => void;
   refresh: () => Promise<void>;
 }
@@ -62,6 +63,7 @@ export function MissionProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useState<EventEnvelope[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorStatus, setErrorStatus] = useState<number | null>(null);
 
   const setMissionId = useCallback((id: string | null) => {
     setMissionIdState(id);
@@ -82,6 +84,7 @@ export function MissionProvider({ children }: { children: ReactNode }) {
     if (!missionId) return;
     setLoading(true);
     setError(null);
+    setErrorStatus(null);
     try {
       const [m, w, b, a, g, sc, ev] = await Promise.all([
         getMission(missionId),
@@ -102,9 +105,11 @@ export function MissionProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) {
         setMissionId(null);
-        setError(`Mission ${missionId} was not found. The saved mission was cleared.`);
+        setErrorStatus(404);
+        setError(`Saved mission cleared. Mission ${missionId} was not found.`);
         return;
       }
+      setErrorStatus(err instanceof ApiError ? err.status : null);
       setError(err instanceof Error ? err.message : "Failed to load mission");
     } finally {
       setLoading(false);
@@ -167,6 +172,7 @@ export function MissionProvider({ children }: { children: ReactNode }) {
       wsStatus,
       loading,
       error,
+      errorStatus,
       setMissionId,
       refresh,
     }),
@@ -182,6 +188,7 @@ export function MissionProvider({ children }: { children: ReactNode }) {
       wsStatus,
       loading,
       error,
+      errorStatus,
       setMissionId,
       refresh,
     ],

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "sample_id": "substrate_native_demo",
+  "generator": "backend.baton_substrate.demo.simulator.run_demo(delay=0.0)",
+  "claim_boundary": "Executable sample expectations for the deterministic local demo; not a live-agent or independent evaluation.",
+  "expected": {
+    "event_count": 56,
+    "event_types": [
+      "agent.joined",
+      "baton.claimed",
+      "baton.queued",
+      "baton.released",
+      "baton.transferred",
+      "causal.edge_added",
+      "causal.invalidated",
+      "energy.rebalanced",
+      "energy.spent",
+      "mission.created",
+      "mission.status_changed",
+      "patch.committed",
+      "patch.proposed",
+      "patch.rejected"
+    ],
+    "entity_type_names": ["CodeArtifact", "Decision", "Evidence", "PlanStep"],
+    "entity_ids": [
+      "code-001",
+      "code-002",
+      "code-003",
+      "dec-001",
+      "ev-001",
+      "ev-002",
+      "ev-003",
+      "ev-004",
+      "ps-001",
+      "ps-002",
+      "ps-003"
+    ],
+    "causal_node_ids": [
+      "code-001",
+      "code-002",
+      "dec-001",
+      "ev-001",
+      "ev-002",
+      "ev-003",
+      "ev-004",
+      "ps-001",
+      "ps-002"
+    ],
+    "causal_edges": [
+      ["ev-001", "dec-001", "supports"],
+      ["ev-001", "ev-002", "supports"],
+      ["ev-001", "ps-001", "derived_from"],
+      ["ev-002", "ps-002", "derived_from"],
+      ["ev-003", "dec-001", "supports"],
+      ["ev-004", "ev-001", "contradicts"],
+      ["ps-001", "code-001", "implemented_by"],
+      ["ps-002", "code-002", "implemented_by"]
+    ],
+    "stale_node_ids": ["code-001", "code-002", "ev-002", "ps-001", "ps-002"]
+  }
+}

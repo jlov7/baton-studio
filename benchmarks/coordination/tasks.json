@@ -97,6 +97,105 @@
           "coordination_steps": 3
         }
       }
+    },
+    {
+      "task_id": "invalid_claim_rejected_by_boundary",
+      "category": "negative_control_invalid_claim",
+      "description": "A claim without evidence is rejected by the protocol boundary; Baton Studio should not receive extra credit for a trivially invalid claim.",
+      "is_negative_control": true,
+      "invalidated_claim_ids": ["claim_unsourced_benchmark"],
+      "conflict_groups": [],
+      "useful_replay_event_ids": ["mission.created", "patch.rejected"],
+      "max_reasonable_steps": 8,
+      "protocol_outcomes": {
+        "scratchpad": {
+          "accepted_claim_ids": ["claim_valid_measurement"],
+          "flagged_stale_claim_ids": ["claim_unsourced_benchmark"],
+          "detected_conflicts": [],
+          "replay_event_ids": ["mission.created", "patch.rejected"],
+          "coordination_steps": 4
+        },
+        "message_passing": {
+          "accepted_claim_ids": ["claim_valid_measurement"],
+          "flagged_stale_claim_ids": ["claim_unsourced_benchmark"],
+          "detected_conflicts": [],
+          "replay_event_ids": ["mission.created", "patch.rejected"],
+          "coordination_steps": 4
+        },
+        "baton_substrate": {
+          "accepted_claim_ids": ["claim_valid_measurement"],
+          "flagged_stale_claim_ids": ["claim_unsourced_benchmark"],
+          "detected_conflicts": [],
+          "replay_event_ids": ["mission.created", "patch.rejected"],
+          "coordination_steps": 4
+        }
+      }
+    },
+    {
+      "task_id": "conflicting_causal_chain_requires_human_resolution",
+      "category": "negative_control_conflicting_causal_chain",
+      "description": "Two causal explanations conflict and neither can be resolved from substrate structure alone; all protocols should preserve the conflict rather than hallucinate certainty.",
+      "is_negative_control": true,
+      "invalidated_claim_ids": [],
+      "conflict_groups": [["claim_a_causes_b", "claim_b_causes_a"]],
+      "useful_replay_event_ids": ["causal.edge_added", "causal.invalidated"],
+      "max_reasonable_steps": 9,
+      "protocol_outcomes": {
+        "scratchpad": {
+          "accepted_claim_ids": ["claim_a_causes_b"],
+          "flagged_stale_claim_ids": [],
+          "detected_conflicts": [["claim_a_causes_b", "claim_b_causes_a"]],
+          "replay_event_ids": ["causal.edge_added", "causal.invalidated"],
+          "coordination_steps": 5
+        },
+        "message_passing": {
+          "accepted_claim_ids": ["claim_a_causes_b"],
+          "flagged_stale_claim_ids": [],
+          "detected_conflicts": [["claim_a_causes_b", "claim_b_causes_a"]],
+          "replay_event_ids": ["causal.edge_added", "causal.invalidated"],
+          "coordination_steps": 5
+        },
+        "baton_substrate": {
+          "accepted_claim_ids": ["claim_a_causes_b"],
+          "flagged_stale_claim_ids": [],
+          "detected_conflicts": [["claim_a_causes_b", "claim_b_causes_a"]],
+          "replay_event_ids": ["causal.edge_added", "causal.invalidated"],
+          "coordination_steps": 5
+        }
+      }
+    },
+    {
+      "task_id": "misleading_energy_budget_single_actor",
+      "category": "negative_control_misleading_energy_budget",
+      "description": "A single actor exhausts budget through ordinary work; every protocol can read the ledger and Baton Studio should not be scored as uniquely useful.",
+      "is_negative_control": true,
+      "invalidated_claim_ids": ["claim_budget_remaining"],
+      "conflict_groups": [],
+      "useful_replay_event_ids": ["energy.spent", "energy.rebalanced"],
+      "max_reasonable_steps": 8,
+      "protocol_outcomes": {
+        "scratchpad": {
+          "accepted_claim_ids": ["claim_budget_exhausted"],
+          "flagged_stale_claim_ids": ["claim_budget_remaining"],
+          "detected_conflicts": [],
+          "replay_event_ids": ["energy.spent", "energy.rebalanced"],
+          "coordination_steps": 4
+        },
+        "message_passing": {
+          "accepted_claim_ids": ["claim_budget_exhausted"],
+          "flagged_stale_claim_ids": ["claim_budget_remaining"],
+          "detected_conflicts": [],
+          "replay_event_ids": ["energy.spent", "energy.rebalanced"],
+          "coordination_steps": 4
+        },
+        "baton_substrate": {
+          "accepted_claim_ids": ["claim_budget_exhausted"],
+          "flagged_stale_claim_ids": ["claim_budget_remaining"],
+          "detected_conflicts": [],
+          "replay_event_ids": ["energy.spent", "energy.rebalanced"],
+          "coordination_steps": 4
+        }
+      }
     }
   ]
 }
