@@ -114,7 +114,7 @@ These are autonomous blockers. They do not require external humans, only enginee
 - [x] Add bounded pagination tests for events, world snapshots, patches, agents, and causal graph queries.
 - [x] Add event replay determinism tests from exported mission packs.
 - [x] Add causal invalidation tests for branching graphs, repeated invalidations, disconnected nodes, and event-time replay state.
-- [ ] Add invariant tests for delete provenance and historical version readability after delete.
+- [x] Add invariant tests for delete provenance and historical version readability after delete.
 - [x] Add JSON schema validation for exported mission packs in CI.
 - [x] Add a public schema changelog for `mission_pack.schema_version`.
 - [x] Add generated API examples that are executed in CI.

@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from baton_substrate.db.schema import BatonStateRow, MissionRow
+from baton_substrate.db.schema import BatonStateRow, EntityRow, EntityVersionRow, MissionRow
 from baton_substrate.models.common import Patch, PatchOp
 from baton_substrate.services import patch_service, world_service
 
@@ -140,3 +141,52 @@ async def test_delete_op(db: AsyncSession) -> None:
     snapshot = await world_service.get_world_snapshot(db, mid)
     entity_ids = [e.entity_id for e in snapshot.entities]
     assert "ev-1" not in entity_ids
+
+
+async def test_delete_preserves_provenance_and_historical_versions(
+    db: AsyncSession,
+) -> None:
+    mid = await _seed(db)
+    first = Patch(ops=[PatchOp(op="upsert", type="Evidence", id="ev-1", value={"claim": "first"})])
+    first_proposal = await patch_service.propose(db, mid, "agent-a", first)
+    await patch_service.commit(db, mid, "agent-a", first_proposal.proposal_id)
+
+    second = Patch(
+        ops=[PatchOp(op="upsert", type="Evidence", id="ev-1", value={"claim": "second"})]
+    )
+    second_proposal = await patch_service.propose(db, mid, "agent-a", second)
+    await patch_service.commit(db, mid, "agent-a", second_proposal.proposal_id)
+
+    delete = Patch(ops=[PatchOp(op="delete", type="Evidence", id="ev-1")])
+    delete_proposal = await patch_service.propose(db, mid, "agent-b", delete)
+    await patch_service.commit(db, mid, "agent-b", delete_proposal.proposal_id)
+
+    entity = (
+        await db.execute(
+            select(EntityRow).where(
+                EntityRow.mission_id == mid,
+                EntityRow.entity_id == "ev-1",
+            )
+        )
+    ).scalar_one()
+    versions = (
+        (
+            await db.execute(
+                select(EntityVersionRow)
+                .where(
+                    EntityVersionRow.mission_id == mid,
+                    EntityVersionRow.entity_id == "ev-1",
+                )
+                .order_by(EntityVersionRow.version)
+            )
+        )
+        .scalars()
+        .all()
+    )
+
+    assert entity.deleted_by == "agent-b"
+    assert entity.deleted_at
+    assert [version.version for version in versions] == [1, 2, 3]
+    assert '"claim": "first"' in versions[0].value_json
+    assert '"claim": "second"' in versions[1].value_json
+    assert '"_deleted": true' in versions[2].value_json
