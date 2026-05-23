@@ -20,6 +20,8 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 - [x] Updated CI's pnpm version to match the current locked toolchain.
 - [x] Added this harsher rubric so known vulnerabilities, red CI, and missing adversarial evidence cap the score.
 - [x] Added and passed `make release-gate`: audits, checks, production build, fresh migration, E2E, demo pack, Docker config, and Docker build.
+- [x] Pushed the hardened baseline to `main` and confirmed GitHub CI passed.
+- [x] Closed the superseded Dependabot PRs after their updates landed in the main dependency baseline.
 
 ## Already Shipped
 
@@ -54,8 +56,8 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 These are autonomous blockers. They do not require external humans, only engineering work and evidence.
 
 - [x] Run and pass the canonical release gate from the current working tree.
-- [ ] Push the current dependency fixes and confirm GitHub CI is green on `main`.
-- [ ] Close or supersede all open Dependabot PRs through the pushed dependency baseline.
+- [x] Push the current dependency fixes and confirm GitHub CI is green on `main`.
+- [x] Close or supersede all open Dependabot PRs through the pushed dependency baseline.
 - [ ] Add a machine-readable release evidence manifest with commit SHA, tool versions, test counts, screenshot hashes, demo pack hash, and Docker image build result.
 - [ ] Add a CI job that runs the canonical release gate or an equivalent split matrix.
 - [ ] Add baton contention stress tests with concurrent claim, queue, release, timeout, and stale lease scenarios.
