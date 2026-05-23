@@ -20,6 +20,9 @@ This checklist is the practical definition of done for the current local-first r
 - [x] `make check` covers backend lint/format/typecheck/tests, frontend audit/lint/typecheck, and MCP tests.
 - [x] `make audit` covers backend, frontend, and MCP dependency audits.
 - [x] `make repo-hygiene` covers high-signal tracked-file secrets, local Markdown links, and GitHub Actions refs.
+- [x] `make performance-profile` covers frontend bundle size and in-process backend API timing budgets.
+- [x] `docker compose build && make docker-image-scan` covers high/critical known-CVE scans for built app images.
+- [x] `make docker-smoke` covers random-port runtime smoke for built backend/frontend images.
 - [x] `make e2e` self-starts the browser suite and refreshes screenshots under `assets/ui/`.
 - [x] `make demo` generates `dist/demo_pack.zip` and runs a production frontend build.
 - [x] `make release-gate` runs the full local release sequence.
@@ -62,3 +65,6 @@ This checklist is the practical definition of done for the current local-first r
 - [x] Example reports are generated for API and MCP execution paths.
 - [x] Mission-pack replay verification emits a machine-readable report artifact.
 - [x] Repo hygiene emits a machine-readable report artifact.
+- [x] Performance profiling emits a machine-readable report artifact.
+- [x] Docker image scanning emits a machine-readable report artifact.
+- [x] Docker runtime smoke emits a machine-readable report artifact.

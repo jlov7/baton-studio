@@ -18,6 +18,9 @@ make repo-hygiene
 echo "==> frontend production build"
 pnpm --dir frontend build
 
+echo "==> performance profile"
+make performance-profile
+
 echo "==> fresh SQLite migration"
 (
   cd backend
@@ -56,6 +59,12 @@ docker compose config >dist/docker-compose.rendered.yml
 
 echo "==> docker compose build"
 docker compose build
+
+echo "==> docker image scan"
+make docker-image-scan
+
+echo "==> docker runtime smoke"
+make docker-smoke
 
 echo "==> release evidence manifest"
 python3 scripts/write_release_manifest.py

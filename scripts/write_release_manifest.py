@@ -82,6 +82,9 @@ def main() -> None:
     artifact_paths = screenshot_paths + [
         DIST / "demo_pack.zip",
         DIST / "repo-hygiene.json",
+        DIST / "performance-profile.json",
+        DIST / "docker-image-scan.json",
+        DIST / "docker-smoke.json",
         DIST / "mission-pack-replay.json",
         DIST / "backup-restore-drill" / "backup-restore-report.json",
         DIST / "coordination-benchmark.json",
@@ -135,6 +138,7 @@ def main() -> None:
             "make check",
             "make repo-hygiene",
             "pnpm --dir frontend build",
+            "make performance-profile",
             "fresh SQLite alembic upgrade head",
             "make e2e",
             "make frontend-quality",
@@ -146,6 +150,8 @@ def main() -> None:
             "make examples",
             "docker compose config",
             "docker compose build",
+            "make docker-image-scan",
+            "make docker-smoke",
         ],
         "artifacts": file_evidence(artifact_paths),
         "docker_images": {

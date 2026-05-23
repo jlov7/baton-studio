@@ -57,6 +57,9 @@ jobs:
       - name: Build frontend
         run: cd frontend && pnpm build
 
+      - name: Write performance profile
+        run: make performance-profile
+
       - name: Validate Docker Compose
         run: docker compose config >/tmp/baton-compose.yml
 
@@ -141,3 +144,7 @@ jobs:
       - uses: actions/checkout@v6
       - name: Build containers
         run: docker compose build
+      - name: Scan containers
+        run: make docker-image-scan
+      - name: Smoke containers
+        run: make docker-smoke

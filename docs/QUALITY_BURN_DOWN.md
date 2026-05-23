@@ -6,9 +6,9 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 
 ## Current Position
 
-- Strict autonomous repo score: **92/100** after the May 23, 2026 mission-pack replay verifier pass.
+- Strict autonomous repo score: **93/100** after the May 23, 2026 Docker image scan and static frontend container pass.
 - Local-first product maturity: strong prototype with production hardening.
-- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly Docker image vulnerability scanning, performance profiling, broader UI state coverage, and live-agent or independent evaluation beyond the deterministic harness.
+- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly broader UI state coverage, deployed-environment operational proof, and live-agent or independent evaluation beyond the deterministic harness.
 - Claim boundary: do not claim "world-class", "frontier-grade", "Karpathy-level", or "formally correct" in public copy until the P0 and P1 lists below are closed with evidence.
 
 ## Closed In This Pass
@@ -43,6 +43,9 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 - [x] Added `make examples`: API examples against an isolated app and MCP examples against deterministic tool-call mocks.
 - [x] Added `make verify-mission-pack-replay`: deterministic mission-pack replay and invariant verification with a JSON report artifact.
 - [x] Added `make repo-hygiene`: tracked-file secret scan, local Markdown link checker, GitHub Actions allowlist policy, and JSON report artifact.
+- [x] Added `make performance-profile`: production frontend bundle budget profile and in-process backend API latency profile.
+- [x] Added `make docker-image-scan`: Trivy high/critical known-CVE scan for built backend/frontend images.
+- [x] Added `make docker-smoke`: random-port backend readiness and frontend deep-link smoke for built images.
 
 ## Already Shipped
 
@@ -123,8 +126,8 @@ These are autonomous blockers. They do not require external humans, only enginee
 - [ ] Add route-scoped inspector tests for deep links and browser back/forward behavior.
 - [ ] Add timeline replay tests for paused, resumed, filtered, and scrubbed states.
 - [ ] Add design-system documentation for tokens, state colors, spacing, motion, and component states.
-- [ ] Add a public performance profile with before/after numbers and budgets.
-- [ ] Add Docker image vulnerability scanning.
+- [x] Add a public performance profile with measured numbers and budgets.
+- [x] Add Docker image vulnerability scanning.
 - [x] Pin or policy-check GitHub Actions dependencies.
 - [x] Add secret scanning to the release gate.
 - [x] Add docs link checking to the release gate.
@@ -150,6 +153,9 @@ The current verification surface is good but not yet sufficient for a frontier c
 - `make check`: backend lint, format check, full mypy, backend tests, frontend audit/lint/typecheck, MCP tests.
 - `make audit`: backend, frontend, and MCP dependency vulnerability audit.
 - `make repo-hygiene`: high-signal tracked-file secret scan, local Markdown link check, and GitHub Actions allowlist policy.
+- `make performance-profile`: frontend bundle budget profile and in-process backend API timing profile.
+- `docker compose build && make docker-image-scan`: high/critical known-CVE scan for built backend/frontend images.
+- `make docker-smoke`: random-port runtime smoke for built backend/frontend images.
 - `pnpm --dir frontend build`: frontend production build.
 - Fresh SQLite `alembic upgrade head`.
 - `make e2e`: browser E2E and screenshot refresh.

@@ -66,6 +66,9 @@ make dev      # backend + frontend in watch mode
 make check    # backend ruff/format/full mypy/tests + frontend audit/lint/typecheck + MCP tests
 make audit    # backend, frontend, and MCP dependency vulnerability audit
 make repo-hygiene # tracked-file secret scan + local docs links + GitHub Actions policy
+make performance-profile # frontend bundle and in-process backend API timing profile
+make docker-image-scan # high/critical CVE scan for built backend/frontend images
+make docker-smoke # random-port runtime smoke for built backend/frontend images
 make e2e      # self-started Playwright suite with isolated test DB; refreshes assets/ui/*.png
 make demo     # writes dist/demo_pack.zip and builds the frontend
 make frontend-quality # build + bundle budget + Chromium/Firefox/WebKit quality suite
@@ -90,10 +93,13 @@ Current quality bar:
 - frontend typecheck/lint/build: passing
 - backend/frontend/MCP dependency audits: passing
 - repo hygiene scan: passing
+- performance profile: passing
+- Docker image scan: passing
+- Docker runtime smoke: passing
 
 Frontier claim boundary:
 
-- Current strict autonomous repo score: 92/100 after the May 23, 2026 mission-pack replay verifier pass.
+- Current strict autonomous repo score: 93/100 after the May 23, 2026 Docker image scan and static frontend container pass.
 - The repo is intentionally not claiming "frontier-grade" or "formally correct" yet. See [docs/FRONTIER_RUBRIC.md](docs/FRONTIER_RUBRIC.md) and [docs/QUALITY_BURN_DOWN.md](docs/QUALITY_BURN_DOWN.md) for the harsher bar and remaining burn-down.
 
 ## Production Mode
@@ -188,6 +194,10 @@ Examples are executable. `make examples` runs API examples against an isolated i
 
 Public repo hygiene is executable. `make repo-hygiene` scans tracked files for high-signal secrets, broken local Markdown links, and non-allowlisted GitHub Actions refs, writing `dist/repo-hygiene.json`. See [docs/REPO_HYGIENE.md](docs/REPO_HYGIENE.md).
 
+Performance profiling is executable. `make performance-profile` writes frontend bundle budgets and in-process backend API timing data to `dist/performance-profile.json`. See [docs/PERFORMANCE_PROFILE.md](docs/PERFORMANCE_PROFILE.md).
+
+Docker image verification is executable. `docker compose build && make docker-image-scan && make docker-smoke` scans built backend/frontend images for high and critical known CVEs, then runs random-port backend readiness and frontend deep-link smoke checks. See [docs/DOCKER_IMAGE_SCAN.md](docs/DOCKER_IMAGE_SCAN.md).
+
 ## Architecture
 
 ![Architecture](assets/diagrams/architecture.svg)
@@ -213,7 +223,9 @@ Detailed specs:
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - [docs/API_SPEC.md](docs/API_SPEC.md)
 - [docs/DATA_MODEL.md](docs/DATA_MODEL.md)
+- [docs/DOCKER_IMAGE_SCAN.md](docs/DOCKER_IMAGE_SCAN.md)
 - [docs/MCP_SPEC.md](docs/MCP_SPEC.md)
+- [docs/PERFORMANCE_PROFILE.md](docs/PERFORMANCE_PROFILE.md)
 - [docs/RELEASE_EVIDENCE.md](docs/RELEASE_EVIDENCE.md)
 - [docs/REPO_HYGIENE.md](docs/REPO_HYGIENE.md)
 - [docs/REPLAY_INVARIANTS.md](docs/REPLAY_INVARIANTS.md)

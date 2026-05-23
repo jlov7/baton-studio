@@ -221,7 +221,7 @@ def run_hygiene() -> dict[str, Any]:
         "claim_boundary": (
             "Deterministic tracked-file hygiene checks for high-signal secrets, local Markdown "
             "links, and allowlisted GitHub Actions refs. This is not a substitute for hosted "
-            "secret scanning or container vulnerability scanning."
+            "secret scanning or registry admission policy."
         ),
     }
 

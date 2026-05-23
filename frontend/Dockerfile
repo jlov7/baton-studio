@@ -1,4 +1,4 @@
-FROM node:22-slim AS deps
+FROM node:22-alpine AS deps
 
 WORKDIR /app
 RUN corepack enable
@@ -19,20 +19,13 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
 COPY . .
 RUN pnpm build
 
-FROM node:22-slim AS runtime
+FROM nginx:1.29-alpine AS runtime
 
-WORKDIR /app
-RUN corepack enable
+RUN apk upgrade --no-cache
 
-ENV NODE_ENV=production \
-    PORT=3000 \
-    NEXT_TELEMETRY_DISABLED=1
-
-COPY --from=build /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml ./
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/.next ./.next
-COPY --from=build /app/next.config.mjs ./next.config.mjs
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/out /usr/share/nginx/html
 
 EXPOSE 3000
 
-CMD ["pnpm", "start"]
+CMD ["nginx", "-g", "daemon off;"]
