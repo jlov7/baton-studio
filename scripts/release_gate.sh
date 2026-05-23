@@ -35,6 +35,9 @@ make demo
 echo "==> mission pack schema validation"
 make validate-mission-pack
 
+echo "==> backup and restore drill"
+make backup-restore-drill
+
 echo "==> coordination benchmark"
 make benchmark
 

@@ -35,6 +35,9 @@ jobs:
       - name: Run coordination benchmark
         run: make benchmark
 
+      - name: Run backup and restore drill
+        run: make backup-restore-drill
+
       - name: Verify fresh SQLite migration
         run: |
           tmpdir="$(mktemp -d)"

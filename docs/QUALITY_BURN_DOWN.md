@@ -6,9 +6,9 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 
 ## Current Position
 
-- Strict autonomous repo score: **89/100** after the May 23, 2026 deterministic coordination benchmark pass.
+- Strict autonomous repo score: **90/100** after the May 23, 2026 backup/restore drill pass.
 - Local-first product maturity: strong prototype with production hardening.
-- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly operational drills, deeper replay/causal invariants, generated examples, Docker/action security scanning, and live-agent or independent evaluation beyond the deterministic harness.
+- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly deeper replay/causal invariants, generated examples, Docker/action security scanning, and live-agent or independent evaluation beyond the deterministic harness.
 - Claim boundary: do not claim "world-class", "frontier-grade", "Karpathy-level", or "formally correct" in public copy until the P0 and P1 lists below are closed with evidence.
 
 ## Closed In This Pass
@@ -39,6 +39,7 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 - [x] Enforced migration-only production startup: `BATON_ENVIRONMENT=production` now verifies Alembic head and refuses ORM `create_all`.
 - [x] Added a versioned mission pack JSON Schema, schema changelog, and `make validate-mission-pack` release gate check for exported demo packs.
 - [x] Added `make benchmark`: deterministic symbolic coordination benchmark, baseline comparison, negative control, JSON output, and Markdown report.
+- [x] Added `make backup-restore-drill`: isolated SQLite mission creation, raw DB backup restore, mission-pack restore, count comparison, hashes, and report artifact.
 
 ## Already Shipped
 
@@ -101,7 +102,7 @@ These are autonomous blockers. They do not require external humans, only enginee
 ## P1: Required For 90+
 
 - [x] Enforce migration-only production startup or make `create_all` impossible in production mode.
-- [ ] Add a backup and restore drill for SQLite mission data and mission packs.
+- [x] Add a backup and restore drill for SQLite mission data and mission packs.
 - [x] Add a Postgres compose profile and migration smoke test.
 - [ ] Add OpenTelemetry-compatible trace IDs or structured spans around route, service, event, and DB operations.
 - [ ] Add bounded pagination tests for events, world snapshots, patches, agents, and causal graph queries.
@@ -136,7 +137,7 @@ These are autonomous blockers. They do not require external humans, only enginee
 - [ ] Add negative-control fixtures for invalid claims, conflicting causal chains, and misleading energy budgets.
 - [ ] Add import/export compatibility tests across schema versions once `schema_version > 1` exists.
 - [ ] Add documented SLO targets for local and production modes.
-- [ ] Add a maintainer runbook for incident triage, failed migrations, corrupted mission packs, auth lockout, and CI drift.
+- [x] Add a maintainer runbook for incident triage, failed migrations, corrupted mission packs, auth lockout, and CI drift.
 - [ ] Add independent reproduction instructions that do not require maintainer context.
 
 ## Current Gates
@@ -151,6 +152,7 @@ The current verification surface is good but not yet sufficient for a frontier c
 - `make frontend-quality`: production build, bundle budget, axe checks, and Chromium/Firefox/WebKit quality tests.
 - `make demo`: demo mission pack and production frontend build.
 - `make validate-mission-pack`: JSON Schema and event-taxonomy validation for the generated demo pack.
+- `make backup-restore-drill`: SQLite file backup and mission-pack restore drill with report artifact.
 - `make benchmark`: deterministic symbolic coordination benchmark with JSON and Markdown reports.
 - `docker compose config`.
 - `make postgres-smoke`: Postgres Compose profile, Alembic upgrade, and row-lock baton contention smoke.
