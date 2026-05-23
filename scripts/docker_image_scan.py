@@ -11,9 +11,13 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 
 TRIVY_IMAGE = "aquasec/trivy:0.70.0@sha256:be1190afcb28352bfddc4ddeb71470835d16462af68d310f9f4bca710961a41e"
-DEFAULT_IMAGES = {
+FALLBACK_IMAGES = {
     "backend": "baton-substrate-studio-starter-pack-backend:latest",
     "frontend": "baton-substrate-studio-starter-pack-frontend:latest",
+}
+COMPOSE_IMAGE_SUFFIXES = {
+    "backend": "-backend",
+    "frontend": "-frontend",
 }
 SEVERITIES = ("CRITICAL", "HIGH")
 
@@ -102,12 +106,26 @@ def _scan_image(name: str, image: str, out_dir: Path, cache_dir: Path) -> ImageS
 
 
 def _parse_images(raw_images: list[str]) -> dict[str, str]:
-    images = dict(DEFAULT_IMAGES)
+    images = _compose_images()
     for raw in raw_images:
         name, separator, image = raw.partition("=")
         if not separator or not name or not image:
             raise ValueError("--image must use name=image syntax")
         images[name] = image
+    return images
+
+
+def _compose_images() -> dict[str, str]:
+    images = dict(FALLBACK_IMAGES)
+    completed = _run(["docker", "compose", "config", "--images"])
+    if completed.returncode != 0:
+        return images
+    configured_images = [line.strip() for line in completed.stdout.splitlines() if line.strip()]
+    for name, suffix in COMPOSE_IMAGE_SUFFIXES.items():
+        for image in configured_images:
+            if image.partition(":")[0].endswith(suffix):
+                images[name] = image
+                break
     return images
 
 

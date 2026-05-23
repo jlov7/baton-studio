@@ -2,10 +2,10 @@
 
 `make docker-image-scan` scans the built backend and frontend Docker images with Trivy and writes `dist/docker-image-scan.json`.
 
-The scan expects `docker compose build` to have produced:
+The scan expects `docker compose build` to have produced the backend and frontend images reported by `docker compose config --images`. The exact names can vary by Compose project name, so the scanner discovers images ending in:
 
-- `baton-substrate-studio-starter-pack-backend:latest`
-- `baton-substrate-studio-starter-pack-frontend:latest`
+- `-backend`
+- `-frontend`
 
 The gate fails on any high or critical known CVE in those built application images. Per-image raw reports are written under `dist/docker-image-scan/`.
 

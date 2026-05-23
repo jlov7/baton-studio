@@ -11,8 +11,14 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-BACKEND_IMAGE = "baton-substrate-studio-starter-pack-backend:latest"
-FRONTEND_IMAGE = "baton-substrate-studio-starter-pack-frontend:latest"
+FALLBACK_IMAGES = {
+    "backend": "baton-substrate-studio-starter-pack-backend:latest",
+    "frontend": "baton-substrate-studio-starter-pack-frontend:latest",
+}
+COMPOSE_IMAGE_SUFFIXES = {
+    "backend": "-backend",
+    "frontend": "-frontend",
+}
 FRONTEND_ROUTES = ("/", "/graph", "/world", "/timeline", "/export", "/mission")
 
 
@@ -35,6 +41,17 @@ def _run(command: list[str], check: bool = True) -> str:
     if check and completed.returncode != 0:
         raise RuntimeError(f"{' '.join(command)} failed:\n{completed.stdout}")
     return completed.stdout.strip()
+
+
+def _compose_images() -> dict[str, str]:
+    images = dict(FALLBACK_IMAGES)
+    configured = _run(["docker", "compose", "config", "--images"], check=False)
+    for name, suffix in COMPOSE_IMAGE_SUFFIXES.items():
+        for image in [line.strip() for line in configured.splitlines() if line.strip()]:
+            if image.partition(":")[0].endswith(suffix):
+                images[name] = image
+                break
+    return images
 
 
 def _mapped_port(container_id: str, container_port: int) -> int:
@@ -60,7 +77,7 @@ def _wait_for(url: str, attempts: int = 30) -> FetchResult:
     raise RuntimeError(f"Timed out waiting for {url}: {last_error}")
 
 
-def _start_backend() -> str:
+def _start_backend(image: str) -> str:
     return _run(
         [
             "docker",
@@ -76,12 +93,12 @@ def _start_backend() -> str:
             "BATON_DATABASE_URL=sqlite+aiosqlite:////tmp/baton-smoke.sqlite",
             "-p",
             "127.0.0.1::8787",
-            BACKEND_IMAGE,
+            image,
         ]
     )
 
 
-def _start_frontend() -> str:
+def _start_frontend(image: str) -> str:
     return _run(
         [
             "docker",
@@ -89,7 +106,7 @@ def _start_frontend() -> str:
             "-d",
             "-p",
             "127.0.0.1::3000",
-            FRONTEND_IMAGE,
+            image,
         ]
     )
 
@@ -103,9 +120,10 @@ def main() -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     backend_id = ""
     frontend_id = ""
+    images = _compose_images()
     try:
-        backend_id = _start_backend()
-        frontend_id = _start_frontend()
+        backend_id = _start_backend(images["backend"])
+        frontend_id = _start_frontend(images["frontend"])
         backend_port = _mapped_port(backend_id, 8787)
         frontend_port = _mapped_port(frontend_id, 3000)
 
@@ -123,13 +141,13 @@ def main() -> int:
             "schema_version": 1,
             "ok": not failures,
             "backend": {
-                "image": BACKEND_IMAGE,
+                "image": images["backend"],
                 "container_id": backend_id[:12],
                 "host_port": backend_port,
                 "ready": asdict(backend_ready),
             },
             "frontend": {
-                "image": FRONTEND_IMAGE,
+                "image": images["frontend"],
                 "container_id": frontend_id[:12],
                 "host_port": frontend_port,
                 "routes": [asdict(result) for result in frontend_results],
