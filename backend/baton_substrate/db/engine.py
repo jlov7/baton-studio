@@ -11,6 +11,7 @@ from alembic.script import ScriptDirectory
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from baton_substrate.api.observability import async_trace_span
 from baton_substrate.config import settings
 from baton_substrate.db.schema import Base
 
@@ -66,11 +67,12 @@ async def init_db() -> None:
 
 @asynccontextmanager
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
-    async with async_session_factory() as session:
-        try:
-            yield session
-            await session.commit()
-        except Exception as exc:
-            logger.debug("db_session_rollback", extra={"error": str(exc)})
-            await session.rollback()
-            raise
+    async with async_trace_span("db.session", kind="client"):
+        async with async_session_factory() as session:
+            try:
+                yield session
+                await session.commit()
+            except Exception as exc:
+                logger.debug("db_session_rollback", extra={"error": str(exc)})
+                await session.rollback()
+                raise

@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from baton_substrate.api.observability import traced_async
 from baton_substrate.config import settings
 from baton_substrate.db.schema import (
     EntityRow,
@@ -173,6 +174,7 @@ async def get_world_snapshot(
     return snapshot
 
 
+@traced_async("service.world.get_snapshot_page")
 async def get_world_snapshot_page(
     db: AsyncSession,
     mission_id: str,

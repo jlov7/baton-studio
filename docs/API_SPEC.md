@@ -22,6 +22,8 @@ WebSocket clients can use the same `Authorization` header, browser-safe `Sec-Web
 
 Every HTTP response includes `x-request-id`; callers may provide one with the same header.
 
+Every HTTP response also includes `x-trace-id` and a W3C-style `traceparent` value. Callers may provide `traceparent` to join Baton Studio requests into an upstream trace. `/metrics` exposes request counters plus span counters/durations for HTTP, selected service calls, event emission, and database sessions.
+
 API responses also include defensive headers: `x-content-type-options: nosniff`, `referrer-policy: no-referrer`, and `x-frame-options: DENY`. Production mode adds HSTS.
 
 High-cardinality read routes are bounded server-side. `limit` values above the configured maximum are capped instead of trusted. Event pages use `BATON_EVENT_PAGE_LIMIT_MAX`; agents, patches, world entities, and causal graph node/edge pages use `BATON_COLLECTION_PAGE_LIMIT_MAX`; per-entity world history uses `BATON_ENTITY_VERSION_PAGE_LIMIT_MAX`. Existing response bodies stay stable, and non-event routes expose continuation cursors in response headers.

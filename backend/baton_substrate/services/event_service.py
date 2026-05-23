@@ -8,6 +8,7 @@ from typing import Any
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from baton_substrate.api.observability import async_trace_span
 from baton_substrate.config import settings
 from baton_substrate.db.schema import EventRow
 from baton_substrate.event_taxonomy import validate_event_payload
@@ -51,29 +52,30 @@ async def emit(
     actor: Actor,
     payload: dict[str, Any] | None = None,
 ) -> EventEnvelope:
-    validate_event_payload(event_type, payload or {})
-    eid = _event_id()
-    ts = _now()
-    envelope = EventEnvelope(
-        event_id=eid,
-        ts=ts,
-        mission_id=mission_id,
-        type=event_type,
-        actor=actor,
-        payload=payload or {},
-    )
-    row = EventRow(
-        event_id=eid,
-        mission_id=mission_id,
-        ts=ts,
-        type=event_type,
-        actor_json=actor.model_dump_json(),
-        payload_json=json.dumps(payload or {}),
-    )
-    db.add(row)
-    await db.flush()
-    await broadcast_event(envelope)
-    return envelope
+    async with async_trace_span("event.emit", kind="producer"):
+        validate_event_payload(event_type, payload or {})
+        eid = _event_id()
+        ts = _now()
+        envelope = EventEnvelope(
+            event_id=eid,
+            ts=ts,
+            mission_id=mission_id,
+            type=event_type,
+            actor=actor,
+            payload=payload or {},
+        )
+        row = EventRow(
+            event_id=eid,
+            mission_id=mission_id,
+            ts=ts,
+            type=event_type,
+            actor_json=actor.model_dump_json(),
+            payload_json=json.dumps(payload or {}),
+        )
+        db.add(row)
+        await db.flush()
+        await broadcast_event(envelope)
+        return envelope
 
 
 async def query(

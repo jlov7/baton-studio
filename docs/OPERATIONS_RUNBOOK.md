@@ -47,6 +47,12 @@ Recovery path:
 3. Check `/ready` with the new token.
 4. Revoke leaked or stale tokens in the deployment layer.
 
+## Observability Correlation
+
+Every HTTP response includes `x-request-id`, `x-trace-id`, and `traceparent`. Clients may send `traceparent` to join Baton Studio requests to an upstream trace. `/metrics` exposes request counters, request duration totals, span counters, span duration totals, retained request sample count, and retained span sample count.
+
+Use `x-request-id` for support tickets and user-visible incident notes. Use `x-trace-id` when correlating HTTP, service, event, and DB activity across logs and metrics.
+
 ## CI Drift
 
 If GitHub CI fails while local gates pass:

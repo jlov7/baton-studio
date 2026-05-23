@@ -172,11 +172,13 @@ Backend health surfaces:
 
 - `GET /health`: mode and high-level readiness
 - `GET /ready`: database/auth readiness, returns `503` when not ready
-- `GET /metrics`: Prometheus-style runtime counters and request duration totals
+- `GET /metrics`: Prometheus-style runtime counters, request duration totals, and span duration totals
 
 Production responses include:
 
 - `x-request-id`
+- `x-trace-id`
+- `traceparent`
 - `x-content-type-options: nosniff`
 - `referrer-policy: no-referrer`
 - `x-frame-options: DENY`

@@ -8,6 +8,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from baton_substrate.api.observability import traced_async
 from baton_substrate.config import settings
 from baton_substrate.db.schema import CausalEdgeRow, CausalNodeRow
 from baton_substrate.event_taxonomy import EventTypes
@@ -90,6 +91,7 @@ async def get_graph(db: AsyncSession, mission_id: str) -> CausalGraphSnapshot:
     return graph
 
 
+@traced_async("service.causal.get_graph_page")
 async def get_graph_page(
     db: AsyncSession,
     mission_id: str,

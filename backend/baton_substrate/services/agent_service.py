@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from baton_substrate.api.observability import traced_async
 from baton_substrate.config import settings
 from baton_substrate.db.schema import AgentRow, EnergyAccountRow
 from baton_substrate.event_taxonomy import EventTypes
@@ -68,6 +69,7 @@ async def register(
     )
 
 
+@traced_async("service.agent.list_agents")
 async def list_agents(
     db: AsyncSession,
     mission_id: str,

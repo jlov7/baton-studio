@@ -110,7 +110,7 @@ These are autonomous blockers. They do not require external humans, only enginee
 - [x] Enforce migration-only production startup or make `create_all` impossible in production mode.
 - [x] Add a backup and restore drill for SQLite mission data and mission packs.
 - [x] Add a Postgres compose profile and migration smoke test.
-- [ ] Add OpenTelemetry-compatible trace IDs or structured spans around route, service, event, and DB operations.
+- [x] Add OpenTelemetry-compatible trace IDs or structured spans around route, service, event, and DB operations.
 - [x] Add bounded pagination tests for events, world snapshots, patches, agents, and causal graph queries.
 - [x] Add event replay determinism tests from exported mission packs.
 - [x] Add causal invalidation tests for branching graphs, repeated invalidations, disconnected nodes, and event-time replay state.

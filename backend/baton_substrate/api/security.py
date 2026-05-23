@@ -12,7 +12,12 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
-from baton_substrate.api.observability import runtime_metrics
+from baton_substrate.api.observability import (
+    format_traceparent,
+    parse_traceparent,
+    runtime_metrics,
+    trace_span,
+)
 from baton_substrate.config import settings
 
 logger = logging.getLogger("baton_substrate.api")
@@ -105,8 +110,24 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
         request_id = request.headers.get("x-request-id") or f"req_{uuid.uuid4().hex[:12]}"
         request.state.request_id = request_id
         started = time.perf_counter()
-        response = await call_next(request)
+        incoming_trace = parse_traceparent(request.headers.get("traceparent"))
+        trace_id = incoming_trace[0] if incoming_trace else None
+        parent_span_id = incoming_trace[1] if incoming_trace else None
+        with trace_span(
+            "http.request",
+            kind="server",
+            trace_id=trace_id,
+            parent_span_id=parent_span_id,
+        ) as active_span:
+            request.state.trace_id = active_span.trace_id
+            request.state.span_id = active_span.span_id
+            response = await call_next(request)
         response.headers["x-request-id"] = request_id
+        response.headers["x-trace-id"] = active_span.trace_id
+        response.headers["traceparent"] = format_traceparent(
+            active_span.trace_id,
+            active_span.span_id,
+        )
         duration_ms = round((time.perf_counter() - started) * 1000, 2)
         runtime_metrics.record_request(
             method=request.method,
@@ -118,6 +139,8 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
             "request",
             extra={
                 "request_id": request_id,
+                "trace_id": active_span.trace_id,
+                "span_id": active_span.span_id,
                 "method": request.method,
                 "path": request.url.path,
                 "status_code": response.status_code,

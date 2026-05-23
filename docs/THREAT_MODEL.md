@@ -27,7 +27,8 @@ This document records the trust boundaries Baton Studio actually enforces today.
 - Roles are `reader`, `operator`, and `admin`; import requires `admin`.
 - Production CORS uses configured origins.
 - Security headers include `nosniff`, `no-referrer`, `DENY`, and HSTS in production.
-- Request IDs are attached to HTTP responses and structured request logs.
+- Request IDs and trace IDs are attached to HTTP responses and structured request logs.
+- `/metrics` exposes request counters plus bounded span counters/durations for HTTP, selected service calls, event emission, and DB sessions.
 - Mission pack import bounds compressed shape, uncompressed size, schema version, duplicate IDs, and nested payload shape.
 - WebSocket browser auth uses `Sec-WebSocket-Protocol` token transport to avoid putting tokens in URLs.
 - WebSocket `?token=` auth remains as a compatibility fallback and logs `websocket_query_token_used` in production.

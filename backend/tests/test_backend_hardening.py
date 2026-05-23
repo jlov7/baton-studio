@@ -4,6 +4,7 @@ import asyncio
 import base64
 import io
 import json
+import re
 import zipfile
 from datetime import datetime, timezone
 from importlib import resources
@@ -12,8 +13,9 @@ import pytest
 from httpx import AsyncClient
 from jsonschema import Draft202012Validator
 from sqlalchemy import inspect
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import async_sessionmaker
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from baton_substrate.api.security import _token_from_subprotocol
@@ -212,6 +214,58 @@ async def test_api_responses_include_security_headers(api_client: AsyncClient) -
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["referrer-policy"] == "no-referrer"
     assert response.headers["x-frame-options"] == "DENY"
+
+
+async def test_trace_context_headers_and_span_metrics(api_client: AsyncClient) -> None:
+    trace_id = "4bf92f3577b34da6a3ce929d0e0e4736"
+    parent_span_id = "00f067aa0ba902b7"
+
+    response = await api_client.get(
+        "/health",
+        headers={"traceparent": f"00-{trace_id}-{parent_span_id}-01"},
+    )
+
+    assert response.headers["x-trace-id"] == trace_id
+    traceparent = response.headers["traceparent"]
+    assert re.fullmatch(rf"00-{trace_id}-[0-9a-f]{{16}}-01", traceparent)
+    assert traceparent.split("-")[2] != parent_span_id
+
+    mission_id = await _create_mission(api_client, energy_budget=10)
+    await api_client.post(
+        f"/missions/{mission_id}/agents",
+        json={"actor_id": "atlas", "display_name": "Atlas"},
+    )
+    await api_client.get(f"/missions/{mission_id}/agents")
+
+    metrics = await api_client.get("/metrics")
+    assert metrics.status_code == 200
+    assert 'baton_spans_total{name="http.request",kind="server",status="ok"}' in metrics.text
+    assert 'baton_spans_total{name="event.emit",kind="producer",status="ok"}' in metrics.text
+    assert (
+        'baton_spans_total{name="service.agent.list_agents",kind="service",status="ok"}'
+        in metrics.text
+    )
+
+
+async def test_db_session_span_is_recorded(monkeypatch: pytest.MonkeyPatch) -> None:
+    import baton_substrate.db.engine as db_engine
+
+    engine = create_async_engine("sqlite+aiosqlite://")
+    factory = async_sessionmaker(engine, expire_on_commit=False)
+    monkeypatch.setattr(db_engine, "async_session_factory", factory)
+
+    try:
+        async with db_engine.get_db() as db:
+            await db.execute(text("SELECT 1"))
+    finally:
+        await engine.dispose()
+
+    from baton_substrate.api.observability import runtime_metrics
+
+    assert (
+        'baton_spans_total{name="db.session",kind="client",status="ok"}'
+        in runtime_metrics.render_prometheus()
+    )
 
 
 async def test_invalid_numeric_values_are_rejected(api_client: AsyncClient) -> None:

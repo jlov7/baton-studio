@@ -8,6 +8,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from baton_substrate.api.observability import traced_async
 from baton_substrate.config import settings
 from baton_substrate.db.schema import PatchRow
 from baton_substrate.event_taxonomy import EventTypes
@@ -140,6 +141,7 @@ async def commit(
     )
 
 
+@traced_async("service.patch.list_patches")
 async def list_patches(
     db: AsyncSession,
     mission_id: str,
