@@ -27,6 +27,7 @@ This checklist is the practical definition of done for the current local-first r
 - [x] Exported demo mission packs are validated against the public JSON Schema.
 - [x] `make backup-restore-drill` proves SQLite backup and mission-pack restore paths.
 - [x] Deterministic coordination benchmark compares Baton Studio against scratchpad and message-passing baselines.
+- [x] API and MCP examples execute in CI and emit JSON artifacts.
 
 ## Integration Acceptance
 
@@ -56,3 +57,4 @@ This checklist is the practical definition of done for the current local-first r
 - [x] Mission pack `schema_version` has a public changelog.
 - [x] Backup/restore drill emits a machine-readable report artifact.
 - [x] Benchmark reports are generated as JSON and Markdown artifacts.
+- [x] Example reports are generated for API and MCP execution paths.

@@ -6,9 +6,9 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 
 ## Current Position
 
-- Strict autonomous repo score: **90/100** after the May 23, 2026 backup/restore drill pass.
+- Strict autonomous repo score: **91/100** after the May 23, 2026 executable examples pass.
 - Local-first product maturity: strong prototype with production hardening.
-- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly deeper replay/causal invariants, generated examples, Docker/action security scanning, and live-agent or independent evaluation beyond the deterministic harness.
+- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly deeper replay/causal invariants, Docker/action security scanning, performance profiling, and live-agent or independent evaluation beyond the deterministic harness.
 - Claim boundary: do not claim "world-class", "frontier-grade", "Karpathy-level", or "formally correct" in public copy until the P0 and P1 lists below are closed with evidence.
 
 ## Closed In This Pass
@@ -40,6 +40,7 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 - [x] Added a versioned mission pack JSON Schema, schema changelog, and `make validate-mission-pack` release gate check for exported demo packs.
 - [x] Added `make benchmark`: deterministic symbolic coordination benchmark, baseline comparison, negative control, JSON output, and Markdown report.
 - [x] Added `make backup-restore-drill`: isolated SQLite mission creation, raw DB backup restore, mission-pack restore, count comparison, hashes, and report artifact.
+- [x] Added `make examples`: API examples against an isolated app and MCP examples against deterministic tool-call mocks.
 
 ## Already Shipped
 
@@ -111,8 +112,8 @@ These are autonomous blockers. They do not require external humans, only enginee
 - [ ] Add invariant tests for delete provenance and historical version readability after delete.
 - [x] Add JSON schema validation for exported mission packs in CI.
 - [x] Add a public schema changelog for `mission_pack.schema_version`.
-- [ ] Add generated API examples that are executed in CI.
-- [ ] Add generated MCP examples that are executed in CI.
+- [x] Add generated API examples that are executed in CI.
+- [x] Add generated MCP examples that are executed in CI.
 - [ ] Add release artifact freshness checks for diagrams and UI screenshots.
 - [ ] Add UI tests for all empty, loading, error, offline backend, stale mission, and unauthorized production states.
 - [ ] Add mobile keyboard and small-screen overflow tests beyond the current basic mobile screenshots.
@@ -154,6 +155,7 @@ The current verification surface is good but not yet sufficient for a frontier c
 - `make validate-mission-pack`: JSON Schema and event-taxonomy validation for the generated demo pack.
 - `make backup-restore-drill`: SQLite file backup and mission-pack restore drill with report artifact.
 - `make benchmark`: deterministic symbolic coordination benchmark with JSON and Markdown reports.
+- `make examples`: executable API and MCP examples with JSON artifacts.
 - `docker compose config`.
 - `make postgres-smoke`: Postgres Compose profile, Alembic upgrade, and row-lock baton contention smoke.
 - `make fresh-clone-smoke`: isolated clean clone running the documented check/demo path.

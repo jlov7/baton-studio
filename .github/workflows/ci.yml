@@ -38,6 +38,9 @@ jobs:
       - name: Run backup and restore drill
         run: make backup-restore-drill
 
+      - name: Run executable examples
+        run: make examples
+
       - name: Verify fresh SQLite migration
         run: |
           tmpdir="$(mktemp -d)"

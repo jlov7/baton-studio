@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: dev backend frontend check audit test e2e demo frontend-quality validate-mission-pack backup-restore-drill benchmark release-gate evidence postgres-smoke fresh-clone-smoke clean
+.PHONY: dev backend frontend check audit test e2e demo frontend-quality validate-mission-pack backup-restore-drill benchmark examples release-gate evidence postgres-smoke fresh-clone-smoke clean
 
 dev:
 	@echo "Starting backend + frontend..."
@@ -40,6 +40,10 @@ backup-restore-drill:
 
 benchmark:
 	cd backend && uv sync --extra dev && uv run python ../scripts/run_coordination_benchmark.py --tasks ../benchmarks/coordination/tasks.json --out ../dist/coordination-benchmark.json --report ../dist/coordination-benchmark.md
+
+examples:
+	cd backend && uv sync --extra dev && uv run python ../scripts/run_api_examples.py --out ../dist/examples/api-examples.json
+	cd mcp_server && uv sync --extra dev && uv run python ../scripts/run_mcp_examples.py --out ../dist/examples/mcp-examples.json
 
 demo:
 	cd backend && uv sync --extra dev && uv run python -m baton_substrate.scripts.run_demo --out ../dist

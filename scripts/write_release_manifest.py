@@ -84,6 +84,8 @@ def main() -> None:
         DIST / "backup-restore-drill" / "backup-restore-report.json",
         DIST / "coordination-benchmark.json",
         DIST / "coordination-benchmark.md",
+        DIST / "examples" / "api-examples.json",
+        DIST / "examples" / "mcp-examples.json",
         DIST / "docker-compose.rendered.yml",
     ]
 
@@ -137,6 +139,7 @@ def main() -> None:
             "make validate-mission-pack",
             "make backup-restore-drill",
             "make benchmark",
+            "make examples",
             "docker compose config",
             "docker compose build",
         ],

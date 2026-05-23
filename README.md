@@ -71,7 +71,8 @@ make frontend-quality # build + bundle budget + Chromium/Firefox/WebKit quality 
 make validate-mission-pack # validate dist/demo_pack.zip against the mission pack JSON Schema
 make backup-restore-drill # prove SQLite and mission-pack restore paths on an isolated mission
 make benchmark # deterministic coordination benchmark against scratchpad/message-passing baselines
-make release-gate  # audit + check + build + migration + e2e + frontend-quality + demo + schema + backup/restore + benchmark + Docker
+make examples # execute API and MCP examples and write JSON artifacts
+make release-gate  # audit + check + build + migration + e2e + frontend-quality + demo + schema + backup/restore + benchmark + examples + Docker
 make evidence # writes dist/release-evidence.json from current artifacts
 make postgres-smoke # Postgres migration + row-lock integration smoke
 make fresh-clone-smoke # clean clone with isolated cache/home running check + demo
@@ -79,8 +80,8 @@ make fresh-clone-smoke # clean clone with isolated cache/home running check + de
 
 Current quality bar:
 
-- backend tests: 109 passing
-- MCP tests: 16 passing
+- backend tests: 110 passing
+- MCP tests: 17 passing
 - Playwright E2E: 21 passing
 - Frontend quality: 3 cross-browser projects passing
 - full backend mypy: passing
@@ -89,7 +90,7 @@ Current quality bar:
 
 Frontier claim boundary:
 
-- Current strict autonomous repo score: 90/100 after the May 23, 2026 backup/restore drill pass.
+- Current strict autonomous repo score: 91/100 after the May 23, 2026 executable examples pass.
 - The repo is intentionally not claiming "frontier-grade" or "formally correct" yet. See [docs/FRONTIER_RUBRIC.md](docs/FRONTIER_RUBRIC.md) and [docs/QUALITY_BURN_DOWN.md](docs/QUALITY_BURN_DOWN.md) for the harsher bar and remaining burn-down.
 
 ## Production Mode
@@ -177,6 +178,8 @@ Mission packs are zip files containing exactly one `mission_pack.json` with `sch
 Operational recovery is executable. `make backup-restore-drill` creates an isolated SQLite mission, exports a mission pack, restores both a raw SQLite backup and the mission pack into fresh databases, and writes a hash/count report under `dist/backup-restore-drill/`. See [docs/OPERATIONS_RUNBOOK.md](docs/OPERATIONS_RUNBOOK.md).
 
 Benchmarking is deliberately scoped. `make benchmark` compares Baton Studio against scratchpad and message-passing baselines on deterministic symbolic coordination tasks and writes JSON/Markdown reports under `dist/`. It is not independent validation or proof of real-team lift; see [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+
+Examples are executable. `make examples` runs API examples against an isolated in-process app and MCP examples against deterministic tool-call mocks, writing artifacts under `dist/examples/`. See [docs/EXAMPLES.md](docs/EXAMPLES.md).
 
 ## Architecture
 
