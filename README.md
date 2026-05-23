@@ -1,6 +1,6 @@
 # Baton Studio
 
-Local-first agent operations room: a shared substrate for multi-agent work with a typed world model, causal graph, energy budget, baton arbitration, replayable events, import/export, MCP, and a production-ready control-room UI.
+Local-first agent operations room: a shared substrate for multi-agent work with a typed world model, causal graph, energy budget, baton arbitration, replayable events, import/export, MCP, and a production-hardened control-room UI.
 
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Node](https://img.shields.io/badge/node-20%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
@@ -67,6 +67,7 @@ make check    # backend ruff/format/full mypy/tests + frontend audit/lint/typech
 make audit    # backend, frontend, and MCP dependency vulnerability audit
 make e2e      # self-started Playwright suite with isolated test DB; refreshes assets/ui/*.png
 make demo     # writes dist/demo_pack.zip and builds the frontend
+make release-gate  # audit + check + build + migration + e2e + demo + Docker config/build
 ```
 
 Current quality bar:
@@ -77,6 +78,11 @@ Current quality bar:
 - full backend mypy: passing
 - frontend typecheck/lint/build: passing
 - backend/frontend/MCP dependency audits: passing
+
+Frontier claim boundary:
+
+- Current strict autonomous repo score: 72/100 after the May 23, 2026 local release gate.
+- The repo is intentionally not claiming "frontier-grade" or "formally correct" yet. See [docs/FRONTIER_RUBRIC.md](docs/FRONTIER_RUBRIC.md) and [docs/QUALITY_BURN_DOWN.md](docs/QUALITY_BURN_DOWN.md) for the harsher bar and remaining burn-down.
 
 ## Production Mode
 
@@ -167,6 +173,7 @@ Detailed specs:
 
 - [PRODUCT.md](PRODUCT.md)
 - [DESIGN.md](DESIGN.md)
+- [docs/FRONTIER_RUBRIC.md](docs/FRONTIER_RUBRIC.md)
 - [docs/QUALITY_BURN_DOWN.md](docs/QUALITY_BURN_DOWN.md)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - [docs/API_SPEC.md](docs/API_SPEC.md)

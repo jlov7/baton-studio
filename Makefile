@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: dev backend frontend check audit test e2e demo clean
+.PHONY: dev backend frontend check audit test e2e demo release-gate clean
 
 dev:
 	@echo "Starting backend + frontend..."
@@ -31,6 +31,9 @@ e2e:
 demo:
 	cd backend && uv sync --extra dev && uv run python -m baton_substrate.scripts.run_demo --out ../dist
 	cd frontend && pnpm install --frozen-lockfile && pnpm build
+
+release-gate:
+	./scripts/release_gate.sh
 
 clean:
 	rm -rf backend/.venv backend/*.sqlite frontend/node_modules frontend/.next dist

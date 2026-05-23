@@ -1,51 +1,150 @@
 # Quality Burn-Down
 
-This is the public hardening record for the frontier pass. It is intentionally concrete: every implementation item below has shipped and is covered by the current gates.
+This is the public hardening ledger for Baton Studio. It is not a victory lap. It separates shipped local-first quality from the remaining work needed before making frontier-grade claims.
 
-## Completed
+For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 
-- [x] Rebuild the control-room frontend around Mission, World, Graph, Timeline, and Export workflows.
-- [x] Add product and design source-of-truth docs.
-- [x] Upgrade vulnerable frontend dependencies and make `pnpm audit --audit-level moderate` pass.
-- [x] Convert backend SQLAlchemy models to typed 2.0 ORM style.
-- [x] Add Alembic migration support.
-- [x] Add foreign keys, indexes, uniqueness constraints, and delete provenance.
-- [x] Normalize official public contracts: `/demo/start`, `POST /missions/{mission_id}/export`, `POST /missions/import`, `WS /ws/{mission_id}`.
-- [x] Add mission existence validation on child routes.
-- [x] Add production mode with bearer auth.
-- [x] Add scoped production tokens for `reader`, `operator`, and `admin` roles.
-- [x] Replace wildcard CORS with configured origins.
-- [x] Add defensive security headers.
-- [x] Add request IDs and structured request logging.
-- [x] Add `/ready` for deploy health checks.
-- [x] Add Prometheus-style `/metrics`.
-- [x] Harden mission pack import against malformed zip files, oversized uncompressed payloads, duplicate IDs, invalid nested shapes, and unsupported schema versions.
-- [x] Add event cursor ordering for same-timestamp events.
-- [x] Enforce energy spend validation and commit energy gates.
-- [x] Rebalance demo energy so balances do not exceed mission budget.
-- [x] Add MCP auth forwarding and structured backend error handling.
-- [x] Include MCP dependencies in vulnerability auditing.
-- [x] Add Dockerfiles, Compose, `.env.example`, and Docker ignore files.
-- [x] Add frontend stale-mission recovery after backend reset.
-- [x] Add Playwright regressions for mission persistence, graph lenses, timeline replay, export, mobile overflow, and stale mission recovery.
-- [x] Refresh public README, API, architecture, data model, and MCP docs.
-- [x] Add public GitHub CI, dependency update configuration, issue templates, PR template, and security policy.
+## Current Position
+
+- Strict autonomous repo score: **72/100** after the May 23, 2026 local release gate.
+- Local-first product maturity: strong prototype with production hardening.
+- Frontier-lab maturity: not yet. The remaining gaps are mostly concurrency evidence, adversarial contracts, reproducibility manifests, performance budgets, and research evaluation.
+- Claim boundary: do not claim "world-class", "frontier-grade", "Karpathy-level", or "formally correct" in public copy until the P0 and P1 lists below are closed with evidence.
+
+## Closed In This Pass
+
+- [x] Cleared the current Python dependency audit blocker by upgrading backend `fastapi` and transitive `starlette`.
+- [x] Cleared the MCP dependency audit blocker by upgrading `mcp`, `sse-starlette`, and transitive `starlette`.
+- [x] Merged the safe frontend Dependabot updates into the lockfile: `@playwright/test`, `@types/node`, `@types/react`, `framer-motion`, and `postcss`.
+- [x] Updated the frontend PostCSS override so the lockfile and workspace policy agree.
+- [x] Updated CI's pnpm version to match the current locked toolchain.
+- [x] Added this harsher rubric so known vulnerabilities, red CI, and missing adversarial evidence cap the score.
+- [x] Added and passed `make release-gate`: audits, checks, production build, fresh migration, E2E, demo pack, Docker config, and Docker build.
+
+## Already Shipped
+
+- [x] Control-room frontend around Mission, World, Graph, Timeline, Export, and route-scoped inspection.
+- [x] Product and design source-of-truth docs.
+- [x] Typed SQLAlchemy 2.0 ORM models.
+- [x] Alembic migration support.
+- [x] Foreign keys, indexes, uniqueness constraints, and delete provenance for core rows.
+- [x] Official public contracts: `POST /demo/start`, `POST /missions/{mission_id}/export`, `POST /missions/import`, `WS /ws/{mission_id}`.
+- [x] Mission existence validation on child routes.
+- [x] Production mode with bearer auth.
+- [x] Scoped production tokens for `reader`, `operator`, and `admin`.
+- [x] Configured CORS origins instead of wildcard production CORS.
+- [x] Defensive security headers.
+- [x] Request IDs and structured request logging.
+- [x] `/ready` deploy readiness.
+- [x] Prometheus-style `/metrics`.
+- [x] Mission pack import validation for malformed zips, oversized uncompressed payloads, duplicate IDs, invalid nested shapes, and unsupported schema versions.
+- [x] Event cursor ordering for same-timestamp events.
+- [x] Energy spend validation and commit energy gates.
+- [x] Demo energy rebalancing so balances do not exceed mission budget.
+- [x] MCP auth forwarding and structured backend error handling.
+- [x] Backend, frontend, and MCP dependency audit commands.
+- [x] Dockerfiles, Compose, `.env.example`, and Docker ignore files.
+- [x] Frontend stale-mission recovery after backend reset.
+- [x] Playwright regressions for mission persistence, graph lenses, timeline replay, export, mobile overflow, and stale mission recovery.
+- [x] Public README, API, architecture, data model, MCP, troubleshooting, contribution, issue, PR, and security docs.
+- [x] Public GitHub CI and dependency update configuration.
+
+## P0: Blocks Frontier Claims
+
+These are autonomous blockers. They do not require external humans, only engineering work and evidence.
+
+- [x] Run and pass the canonical release gate from the current working tree.
+- [ ] Push the current dependency fixes and confirm GitHub CI is green on `main`.
+- [ ] Close or supersede all open Dependabot PRs through the pushed dependency baseline.
+- [ ] Add a machine-readable release evidence manifest with commit SHA, tool versions, test counts, screenshot hashes, demo pack hash, and Docker image build result.
+- [ ] Add a CI job that runs the canonical release gate or an equivalent split matrix.
+- [ ] Add baton contention stress tests with concurrent claim, queue, release, timeout, and stale lease scenarios.
+- [ ] Add commit race tests proving a pending proposal can commit at most once under concurrent requests.
+- [ ] Add energy spend race tests proving balances cannot go negative under concurrent spends.
+- [ ] Add a Postgres-compatible integration smoke path for row-level locking semantics.
+- [ ] Document SQLite's local-mode concurrency limits honestly and test the expected local behavior.
+- [ ] Move event taxonomy into a single versioned source of truth consumed by backend, frontend, MCP, and docs.
+- [ ] Add event payload schema tests for every `mission.*`, `agent.*`, `baton.*`, `patch.*`, `causal.*`, and `energy.*` event.
+- [ ] Add import/export round-trip tests with large event logs, deleted entities, causal edges, energy accounts, and rejected patches.
+- [ ] Add property or fuzz tests for mission pack parser boundaries.
+- [ ] Add WebSocket subscription tests for auth, stale mission, disconnect, cursor resume, and slow consumer behavior.
+- [ ] Add rate limiting or documented deployment guidance for production mode.
+- [ ] Remove or mitigate WebSocket query-token leakage risk for production deployments.
+- [ ] Add token rotation and revocation guidance for scoped API keys.
+- [ ] Add an explicit threat model covering local demo mode, production mode, MCP proxying, imports, WebSocket subscriptions, and logs.
+- [ ] Add deterministic visual verification across Chromium, Firefox, and WebKit.
+- [ ] Add accessibility checks for keyboard navigation, focus traps, color contrast, labels, and graph/timeline alternatives.
+- [ ] Add frontend performance budgets for bundle size, initial load, graph render, timeline render, and replay interaction.
+- [ ] Add MCP contract tests for every tool schema, auth failure, backend non-200 response, malformed backend response, and connection failure.
+- [ ] Add a fresh-clone smoke script that proves README quickstart commands work on an empty machine profile.
+
+## P1: Required For 90+
+
+- [ ] Enforce migration-only production startup or make `create_all` impossible in production mode.
+- [ ] Add a backup and restore drill for SQLite mission data and mission packs.
+- [ ] Add a Postgres compose profile and migration smoke test.
+- [ ] Add OpenTelemetry-compatible trace IDs or structured spans around route, service, event, and DB operations.
+- [ ] Add bounded pagination tests for events, world snapshots, patches, agents, and causal graph queries.
+- [ ] Add event replay determinism tests from exported mission packs.
+- [ ] Add causal invalidation tests for branching graphs, repeated invalidations, and disconnected nodes.
+- [ ] Add invariant tests for delete provenance and historical version readability after delete.
+- [ ] Add JSON schema validation for exported mission packs in CI.
+- [ ] Add a public schema changelog for `mission_pack.schema_version`.
+- [ ] Add generated API examples that are executed in CI.
+- [ ] Add generated MCP examples that are executed in CI.
+- [ ] Add release artifact freshness checks for diagrams and UI screenshots.
+- [ ] Add UI tests for all empty, loading, error, offline backend, stale mission, and unauthorized production states.
+- [ ] Add mobile keyboard and small-screen overflow tests beyond the current basic mobile screenshots.
+- [ ] Add graph no-blank-canvas checks with machine-readable node and edge counts.
+- [ ] Add route-scoped inspector tests for deep links and browser back/forward behavior.
+- [ ] Add timeline replay tests for paused, resumed, filtered, and scrubbed states.
+- [ ] Add design-system documentation for tokens, state colors, spacing, motion, and component states.
+- [ ] Add a public performance profile with before/after numbers and budgets.
+- [ ] Add Docker image vulnerability scanning.
+- [ ] Pin or policy-check GitHub Actions dependencies.
+- [ ] Add secret scanning to the release gate.
+- [ ] Add docs link checking to the release gate.
+- [ ] Add a `CITATION.cff` if the project is positioned as a research artifact.
+
+## P2: Required For 100/100
+
+- [ ] Build a research evaluation harness comparing Baton Studio workflows against plausible baselines such as prompt-only coordination, linear scratchpad coordination, and message-passing-only coordination.
+- [ ] Include reproducible sample missions with known expected event graphs and world states.
+- [ ] Add metrics for conflict reduction, stale-assumption detection, replay usefulness, and coordination overhead.
+- [ ] Add calibration tasks where Baton Studio should not help, so the evaluation cannot only reward the product's preferred framing.
+- [ ] Add a benchmark report generator that emits machine-readable JSON and a human-readable summary.
+- [ ] Add negative-control fixtures for invalid claims, conflicting causal chains, and misleading energy budgets.
+- [ ] Add import/export compatibility tests across schema versions once `schema_version > 1` exists.
+- [ ] Add documented SLO targets for local and production modes.
+- [ ] Add a maintainer runbook for incident triage, failed migrations, corrupted mission packs, auth lockout, and CI drift.
+- [ ] Add independent reproduction instructions that do not require maintainer context.
 
 ## Current Gates
 
-- `make check`: backend lint/format/full mypy/tests, frontend audit/lint/typecheck, MCP tests
-- `make audit`: backend, frontend, and MCP dependency vulnerability audit
-- `pnpm --dir frontend build`: frontend production build
-- fresh SQLite `alembic upgrade head`
-- `make e2e`: browser E2E and screenshot refresh
-- `make demo`: demo mission pack and production frontend build
-- `docker compose config`
-- `docker compose build`
+The current verification surface is good but not yet sufficient for a frontier claim:
 
-## Future Scale Choices
+- `make check`: backend lint, format check, full mypy, backend tests, frontend audit/lint/typecheck, MCP tests.
+- `make audit`: backend, frontend, and MCP dependency vulnerability audit.
+- `pnpm --dir frontend build`: frontend production build.
+- Fresh SQLite `alembic upgrade head`.
+- `make e2e`: browser E2E and screenshot refresh.
+- `make demo`: demo mission pack and production frontend build.
+- `docker compose config`.
+- `docker compose build`.
 
-These are deliberate future product choices, not missing local-first implementation work:
+The repo now includes `make release-gate` to run those gates in one sequence.
 
-- Hosted multi-tenant identity provider integration.
-- Managed Postgres/Redis topology for hosted deployments.
-- Long-retention telemetry warehouse beyond the in-process `/metrics` endpoint.
+## Claims Barred Until The Burn-Down Closes
+
+Do not claim:
+
+- "Frontier-grade"
+- "Karpathy-level"
+- "Formally correct"
+- "Production SaaS ready"
+- "Proven to improve real agent teams"
+- "Independently validated"
+
+Acceptable public framing today:
+
+> Baton Studio is a local-first agent operations room with a hardened demo path, production-mode trust boundaries, MCP integration, and an explicit burn-down toward frontier-grade correctness and evaluation.

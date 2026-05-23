@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+
+export DOCKER_CLI_HINTS="${DOCKER_CLI_HINTS:-false}"
+
+echo "==> make audit"
+make audit
+
+echo "==> make check"
+make check
+
+echo "==> frontend production build"
+pnpm --dir frontend build
+
+echo "==> fresh SQLite migration"
+(
+  cd backend
+  rm -f .release-gate.sqlite
+  BATON_DATABASE_URL="sqlite+aiosqlite:///./.release-gate.sqlite" uv run alembic upgrade head
+  rm -f .release-gate.sqlite
+)
+
+echo "==> browser e2e"
+make e2e
+
+echo "==> demo pack and frontend build"
+make demo
+
+echo "==> docker compose config"
+docker compose config >/tmp/baton-studio-compose.release-gate.yml
+
+echo "==> docker compose build"
+docker compose build
+
+echo "==> release gate passed"

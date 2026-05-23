@@ -1,27 +1,50 @@
-# Acceptance Checklist (Definition of Done)
+# Acceptance Checklist
 
-## Product
-- [ ] First run: loads a demo mission in one click
-- [ ] Demo mission load: baton holder changes at least once
-- [ ] World Model view: shows typed entities + version history
-- [ ] Causal Graph view: shows nodes + edges, clickable inspector
-- [ ] Timeline view: shows events + scrub replay
-- [ ] Export Mission Pack: produces a zip that can be re-imported
+This checklist is the practical definition of done for the current local-first release. It is deliberately separate from the harsher frontier rubric in [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 
-## Engineering
-- [ ] `make dev` works
-- [ ] `make check` passes (backend + frontend + MCP smoke tests)
-- [ ] `make e2e` passes and refreshes screenshots in `assets/ui/`
-- [ ] `make demo` generates `dist/demo_pack.zip`
+## Product Acceptance
 
-## Integration
-- [ ] Claude Code can add MCP server (stdio)
-- [ ] `baton.health` tool works
-- [ ] `baton.read_world` returns world snapshot
-- [ ] Agents can propose + commit with baton arbitration
+- [x] First run loads a demo mission in one click.
+- [x] Demo mission load shows baton state and agent activity.
+- [x] Mission Control summarizes status, energy, baton, recent events, and next actions.
+- [x] World Model view shows typed entities and version history.
+- [x] Causal Graph view shows nodes, edges, lenses, search, and inspector context.
+- [x] Timeline view shows events and replay controls.
+- [x] Export Mission Pack produces a zip that can be re-imported.
+- [x] Stale frontend mission state recovers after a backend reset.
+- [x] Mobile layout avoids horizontal overflow in the covered E2E viewport.
 
-## UX polish
-- [ ] Baton transfer animation is visible and tasteful
-- [ ] Energy drain animations and per-agent bars render cleanly
-- [ ] Empty states always have a clear CTA
-- [ ] Keyboard shortcuts work for graph search and timeline navigation
+## Engineering Acceptance
+
+- [x] `make dev` is the documented local startup path.
+- [x] `make check` covers backend lint/format/typecheck/tests, frontend audit/lint/typecheck, and MCP tests.
+- [x] `make audit` covers backend, frontend, and MCP dependency audits.
+- [x] `make e2e` self-starts the browser suite and refreshes screenshots under `assets/ui/`.
+- [x] `make demo` generates `dist/demo_pack.zip` and runs a production frontend build.
+- [x] `make release-gate` runs the full local release sequence.
+
+## Integration Acceptance
+
+- [x] Claude Code can add the MCP server over stdio.
+- [x] `baton.health` reports backend status.
+- [x] `baton.read_world` returns a mission world snapshot.
+- [x] Agents can propose and commit through baton arbitration.
+- [x] MCP calls forward production API auth when configured.
+
+## UX Polish Acceptance
+
+- [x] Baton ownership, queue, and energy state are visible in the HUD.
+- [x] Timeline event types have distinct state styling.
+- [x] Empty states provide a direct next action.
+- [x] Graph search, graph lenses, timeline replay, export flow, and stale mission recovery have Playwright coverage.
+
+## Not Yet Frontier Acceptance
+
+- [ ] Concurrent baton contention is stress-tested.
+- [ ] Concurrent commit idempotency is stress-tested.
+- [ ] Concurrent energy spend cannot drive negative balances under stress.
+- [ ] Event taxonomy is generated from one source of truth.
+- [ ] MCP has full tool-by-tool contract coverage.
+- [ ] Cross-browser visual verification is deterministic.
+- [ ] Accessibility and frontend performance budgets are enforced in CI.
+- [ ] Release evidence manifest records commit, tool versions, artifact hashes, and gate output.
