@@ -68,7 +68,8 @@ make audit    # backend, frontend, and MCP dependency vulnerability audit
 make e2e      # self-started Playwright suite with isolated test DB; refreshes assets/ui/*.png
 make demo     # writes dist/demo_pack.zip and builds the frontend
 make frontend-quality # build + bundle budget + Chromium/Firefox/WebKit quality suite
-make release-gate  # audit + check + build + migration + e2e + frontend-quality + demo + Docker
+make validate-mission-pack # validate dist/demo_pack.zip against the mission pack JSON Schema
+make release-gate  # audit + check + build + migration + e2e + frontend-quality + demo + schema + Docker
 make evidence # writes dist/release-evidence.json from current artifacts
 make postgres-smoke # Postgres migration + row-lock integration smoke
 make fresh-clone-smoke # clean clone with isolated cache/home running check + demo
@@ -76,7 +77,7 @@ make fresh-clone-smoke # clean clone with isolated cache/home running check + de
 
 Current quality bar:
 
-- backend tests: 104 passing
+- backend tests: 106 passing
 - MCP tests: 16 passing
 - Playwright E2E: 21 passing
 - Frontend quality: 3 cross-browser projects passing
@@ -86,7 +87,7 @@ Current quality bar:
 
 Frontier claim boundary:
 
-- Current strict autonomous repo score: 86/100 after the May 23, 2026 frontend quality gate pass.
+- Current strict autonomous repo score: 88/100 after the May 23, 2026 mission pack schema validation pass.
 - The repo is intentionally not claiming "frontier-grade" or "formally correct" yet. See [docs/FRONTIER_RUBRIC.md](docs/FRONTIER_RUBRIC.md) and [docs/QUALITY_BURN_DOWN.md](docs/QUALITY_BURN_DOWN.md) for the harsher bar and remaining burn-down.
 
 ## Production Mode
@@ -144,7 +145,14 @@ The default compose file uses a named Docker volume for SQLite at `/data/baton.s
 make postgres-smoke
 ```
 
-For a Postgres-backed deployment, run the Compose profile, set `BATON_DATABASE_URL` to an async SQLAlchemy URL such as `postgresql+asyncpg://baton:baton@postgres:5432/baton`, and run Alembic before serving.
+For a Postgres-backed deployment, run the Compose profile, set `BATON_DATABASE_URL` to an async SQLAlchemy URL such as `postgresql+asyncpg://baton:baton@postgres:5432/baton`, and run Alembic before serving:
+
+```bash
+cd backend
+BATON_DATABASE_URL=postgresql+asyncpg://baton:baton@postgres:5432/baton uv run alembic upgrade head
+```
+
+Production mode refuses to auto-create tables. `BATON_ENVIRONMENT=production` starts only when the database is already at the current Alembic head.
 
 ## Operations
 
@@ -162,7 +170,7 @@ Production responses include:
 - `x-frame-options: DENY`
 - HSTS in production
 
-Mission packs are zip files containing exactly one `mission_pack.json` with `schema_version: 1`. Import validates zip shape, uncompressed size, nested payload shape, duplicate mission IDs, schema version, event types, and event payload schemas before writing.
+Mission packs are zip files containing exactly one `mission_pack.json` with `schema_version: 1`. Import validates zip shape, uncompressed size, nested payload shape, duplicate mission IDs, schema version, event types, and event payload schemas before writing. Exported packs are validated against the versioned JSON Schema in [backend/baton_substrate/contracts/mission_pack.schema.json](backend/baton_substrate/contracts/mission_pack.schema.json), with public contract history in [docs/SCHEMA_CHANGELOG.md](docs/SCHEMA_CHANGELOG.md).
 
 ## Architecture
 

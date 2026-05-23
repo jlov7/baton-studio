@@ -15,7 +15,7 @@
 ## UI shows "Backend Offline"
 
 - Confirm `http://localhost:8787/health` returns `{"ok": true}`.
-- The frontend defaults to `NEXT_PUBLIC_API_URL=http://localhost:8787`.
+- The frontend defaults to `NEXT_PUBLIC_API_URL=http://127.0.0.1:8787`.
 - If you changed ports, restart the frontend with matching `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_WS_URL`.
 
 ## `make check` fails on a fresh clone

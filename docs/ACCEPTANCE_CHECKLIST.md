@@ -23,6 +23,8 @@ This checklist is the practical definition of done for the current local-first r
 - [x] `make demo` generates `dist/demo_pack.zip` and runs a production frontend build.
 - [x] `make release-gate` runs the full local release sequence.
 - [x] `make postgres-smoke` verifies the Postgres migration and row-lock path.
+- [x] Production startup refuses to create tables and requires the current Alembic head.
+- [x] Exported demo mission packs are validated against the public JSON Schema.
 
 ## Integration Acceptance
 
@@ -49,3 +51,4 @@ This checklist is the practical definition of done for the current local-first r
 - [x] Cross-browser visual verification is deterministic.
 - [x] Accessibility and frontend performance budgets are enforced in CI.
 - [x] Release evidence manifest records commit, tool versions, artifact hashes, and gate output.
+- [x] Mission pack `schema_version` has a public changelog.

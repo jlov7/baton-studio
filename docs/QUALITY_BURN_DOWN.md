@@ -6,9 +6,9 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 
 ## Current Position
 
-- Strict autonomous repo score: **86/100** after the May 23, 2026 frontend quality gate pass.
+- Strict autonomous repo score: **88/100** after the May 23, 2026 mission pack schema validation pass.
 - Local-first product maturity: strong prototype with production hardening.
-- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly operational drills, deeper replay/causal invariants, generated examples, Docker/action security scanning, and research evaluation.
+- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly operational drills, deeper replay/causal invariants, generated examples, Docker/action security scanning, and research evaluation. The score is now capped by the missing research evaluation harness.
 - Claim boundary: do not claim "world-class", "frontier-grade", "Karpathy-level", or "formally correct" in public copy until the P0 and P1 lists below are closed with evidence.
 
 ## Closed In This Pass
@@ -36,6 +36,8 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 - [x] Added and passed `make postgres-smoke`, which runs Alembic against Postgres and proves row-lock baton contention semantics.
 - [x] Added and passed `make fresh-clone-smoke` for isolated clone reproducibility.
 - [x] Added and passed `make frontend-quality`: production build, bundle budget, axe checks, keyboard/control checks, graph/timeline alternatives, and Chromium/Firefox/WebKit visual/render assertions.
+- [x] Enforced migration-only production startup: `BATON_ENVIRONMENT=production` now verifies Alembic head and refuses ORM `create_all`.
+- [x] Added a versioned mission pack JSON Schema, schema changelog, and `make validate-mission-pack` release gate check for exported demo packs.
 
 ## Already Shipped
 
@@ -97,7 +99,7 @@ These are autonomous blockers. They do not require external humans, only enginee
 
 ## P1: Required For 90+
 
-- [ ] Enforce migration-only production startup or make `create_all` impossible in production mode.
+- [x] Enforce migration-only production startup or make `create_all` impossible in production mode.
 - [ ] Add a backup and restore drill for SQLite mission data and mission packs.
 - [x] Add a Postgres compose profile and migration smoke test.
 - [ ] Add OpenTelemetry-compatible trace IDs or structured spans around route, service, event, and DB operations.
@@ -105,8 +107,8 @@ These are autonomous blockers. They do not require external humans, only enginee
 - [ ] Add event replay determinism tests from exported mission packs.
 - [ ] Add causal invalidation tests for branching graphs, repeated invalidations, and disconnected nodes.
 - [ ] Add invariant tests for delete provenance and historical version readability after delete.
-- [ ] Add JSON schema validation for exported mission packs in CI.
-- [ ] Add a public schema changelog for `mission_pack.schema_version`.
+- [x] Add JSON schema validation for exported mission packs in CI.
+- [x] Add a public schema changelog for `mission_pack.schema_version`.
 - [ ] Add generated API examples that are executed in CI.
 - [ ] Add generated MCP examples that are executed in CI.
 - [ ] Add release artifact freshness checks for diagrams and UI screenshots.
@@ -147,6 +149,7 @@ The current verification surface is good but not yet sufficient for a frontier c
 - `make e2e`: browser E2E and screenshot refresh.
 - `make frontend-quality`: production build, bundle budget, axe checks, and Chromium/Firefox/WebKit quality tests.
 - `make demo`: demo mission pack and production frontend build.
+- `make validate-mission-pack`: JSON Schema and event-taxonomy validation for the generated demo pack.
 - `docker compose config`.
 - `make postgres-smoke`: Postgres Compose profile, Alembic upgrade, and row-lock baton contention smoke.
 - `make fresh-clone-smoke`: isolated clean clone running the documented check/demo path.

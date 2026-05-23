@@ -32,6 +32,9 @@ make frontend-quality
 echo "==> demo pack and frontend build"
 make demo
 
+echo "==> mission pack schema validation"
+make validate-mission-pack
+
 echo "==> docker compose config"
 mkdir -p dist
 docker compose config >dist/docker-compose.rendered.yml

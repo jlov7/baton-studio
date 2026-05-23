@@ -131,6 +131,7 @@ def main() -> None:
             "make e2e",
             "make frontend-quality",
             "make demo",
+            "make validate-mission-pack",
             "docker compose config",
             "docker compose build",
         ],

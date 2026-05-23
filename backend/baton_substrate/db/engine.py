@@ -3,7 +3,11 @@ from __future__ import annotations
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 import logging
+from pathlib import Path
 
+from alembic.config import Config
+from alembic.runtime.migration import MigrationContext
+from alembic.script import ScriptDirectory
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
@@ -14,6 +18,13 @@ logger = logging.getLogger("baton_substrate.db")
 
 engine = create_async_engine(settings.database_url, echo=False)
 async_session_factory = async_sessionmaker(engine, expire_on_commit=False)
+
+
+def _alembic_script() -> ScriptDirectory:
+    backend_dir = Path(__file__).resolve().parents[2]
+    config = Config(str(backend_dir / "alembic.ini"))
+    config.set_main_option("script_location", str(backend_dir / "migrations"))
+    return ScriptDirectory.from_config(config)
 
 
 def _apply_sqlite_compat_migrations(conn: Connection) -> None:
@@ -34,8 +45,21 @@ def _apply_sqlite_compat_migrations(conn: Connection) -> None:
         conn.exec_driver_sql("ALTER TABLE entities ADD COLUMN deleted_by TEXT")
 
 
+def _assert_migrations_current(conn: Connection) -> None:
+    expected_heads = set(_alembic_script().get_heads())
+    current_heads = set(MigrationContext.configure(conn).get_current_heads())
+    if current_heads != expected_heads:
+        raise RuntimeError(
+            "Production database is not at the current Alembic head. "
+            "Run `alembic upgrade head` before starting Baton Studio in production mode."
+        )
+
+
 async def init_db() -> None:
     async with engine.begin() as conn:
+        if settings.environment == "production":
+            await conn.run_sync(_assert_migrations_current)
+            return
         await conn.run_sync(Base.metadata.create_all)
         await conn.run_sync(_apply_sqlite_compat_migrations)
 

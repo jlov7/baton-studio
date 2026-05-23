@@ -6,11 +6,15 @@ import io
 import json
 import zipfile
 from datetime import datetime, timezone
+from importlib import resources
 
 import pytest
 from httpx import AsyncClient
+from jsonschema import Draft202012Validator
+from sqlalchemy import inspect
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from baton_substrate.api.security import _token_from_subprotocol
 from baton_substrate.config import settings
@@ -153,6 +157,55 @@ async def test_readiness_reports_auth_configuration(
     assert ready.json()["ok"] is True
 
 
+async def test_production_init_rejects_unmigrated_database(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import baton_substrate.db.engine as db_engine
+
+    test_engine = create_async_engine("sqlite+aiosqlite://")
+    monkeypatch.setattr(settings, "environment", "production")
+    monkeypatch.setattr(db_engine, "engine", test_engine)
+
+    try:
+        with pytest.raises(RuntimeError, match="alembic upgrade head"):
+            await db_engine.init_db()
+
+        async with test_engine.begin() as conn:
+            table_names = await conn.run_sync(
+                lambda sync_conn: inspect(sync_conn).get_table_names()
+            )
+        assert "missions" not in table_names
+    finally:
+        await test_engine.dispose()
+
+
+async def test_production_init_accepts_current_migration_without_create_all(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import baton_substrate.db.engine as db_engine
+
+    test_engine = create_async_engine("sqlite+aiosqlite://")
+    monkeypatch.setattr(settings, "environment", "production")
+    monkeypatch.setattr(db_engine, "engine", test_engine)
+
+    try:
+        async with test_engine.begin() as conn:
+            await conn.exec_driver_sql("CREATE TABLE alembic_version (version_num VARCHAR(32))")
+            await conn.exec_driver_sql(
+                "INSERT INTO alembic_version (version_num) VALUES ('0001_initial_schema')"
+            )
+
+        await db_engine.init_db()
+
+        async with test_engine.begin() as conn:
+            table_names = await conn.run_sync(
+                lambda sync_conn: inspect(sync_conn).get_table_names()
+            )
+        assert table_names == ["alembic_version"]
+    finally:
+        await test_engine.dispose()
+
+
 async def test_api_responses_include_security_headers(api_client: AsyncClient) -> None:
     response = await api_client.get("/health")
 
@@ -253,6 +306,13 @@ async def test_export_payload_shape_and_import_validation(api_client: AsyncClien
         pack = json.loads(archive.read("mission_pack.json"))
 
     assert pack["schema_version"] == 1
+    schema = json.loads(
+        resources.files("baton_substrate.contracts")
+        .joinpath("mission_pack.schema.json")
+        .read_text()
+    )
+    Draft202012Validator.check_schema(schema)
+    Draft202012Validator(schema).validate(pack)
     assert "payload" not in pack["events"][0]["payload"]
 
     duplicate = await api_client.post(

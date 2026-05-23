@@ -7,7 +7,7 @@ The manifest records:
 - current commit and working tree status
 - Python, uv, Node, pnpm, Docker, and Docker Compose versions
 - collected backend, MCP, and Playwright test counts
-- gates included in the release sequence, including the frontend quality gate
+- gates included in the release sequence, including the frontend quality and mission pack schema gates
 - hashes for UI screenshots, demo pack, and rendered Docker Compose config
 - local Docker image IDs for backend and frontend builds
 
