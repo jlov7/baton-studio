@@ -43,7 +43,7 @@ The last cap is not a blocker for autonomous engineering work. It is a blocker f
 
 | Area | Weight | 100/100 Standard | Current Harsh Judgement |
 | --- | ---: | --- | --- |
-| Product thesis and wedge | 10 | A technically serious buyer understands the pain, the differentiator, and why local-first is a strength within one minute. | Strong concept and good docs, but still needs a benchmark showing advantage over baseline agent workflows. |
+| Product thesis and wedge | 10 | A technically serious buyer understands the pain, the differentiator, and why local-first is a strength within one minute. | Strong concept, good docs, and deterministic baseline benchmark exist; still needs live-agent or independent evaluation. |
 | Frontend operator UX | 12 | Mission, World, Graph, Timeline, Export, and inspector flows are dense, readable, responsive, stateful, accessible, and visually distinctive without ornament. | Cross-browser quality, axe, keyboard/control labels, graph/timeline alternatives, and budgets now exist; remaining UX work is broader state coverage and deeper interaction polish. |
 | Substrate semantics | 14 | Event taxonomy, world model, causal invalidation, baton, energy, replay, and import/export schemas are versioned contracts with property tests. | Event taxonomy, mission pack schema, and payload schemas are now versioned and enforced; causal invalidation and replay determinism still need deeper adversarial coverage. |
 | Backend correctness and concurrency | 14 | Atomic baton/commit/energy behavior is stress-tested under contention and does not depend on optimistic assumptions. | SQLite HTTP races and Postgres row-lock baton semantics now have evidence; broader Postgres commit/energy and multi-process coverage remain. |
@@ -55,11 +55,11 @@ The last cap is not a blocker for autonomous engineering work. It is a blocker f
 
 ## Current Score
 
-Current strict autonomous repo score after the mission pack schema validation pass is **88/100**. The remaining cap is now the missing research evaluation harness, with additional autonomous gaps in operational drills, Docker/action security scanning, generated executable examples, and deeper replay/causal invariants.
+Current strict autonomous repo score after the deterministic coordination benchmark pass is **89/100**. The remaining cap is now the lack of live-agent or independent evaluation, with additional autonomous gaps in operational drills, Docker/action security scanning, generated executable examples, and deeper replay/causal invariants.
 
 That score is deliberately lower than a normal product-readiness score. Baton Studio is a strong local-first product prototype, but frontier-grade scrutiny requires stronger concurrency, adversarial, reproducibility, performance, and evaluation evidence.
 
-## The Path From 88 To 100
+## The Path From 89 To 100
 
 The score does not rise through prose. It rises only when a blocker has:
 

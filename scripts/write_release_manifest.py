@@ -81,6 +81,8 @@ def main() -> None:
     screenshot_paths = sorted((ROOT / "assets" / "ui").glob("*.png"))
     artifact_paths = screenshot_paths + [
         DIST / "demo_pack.zip",
+        DIST / "coordination-benchmark.json",
+        DIST / "coordination-benchmark.md",
         DIST / "docker-compose.rendered.yml",
     ]
 
@@ -132,6 +134,7 @@ def main() -> None:
             "make frontend-quality",
             "make demo",
             "make validate-mission-pack",
+            "make benchmark",
             "docker compose config",
             "docker compose build",
         ],

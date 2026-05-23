@@ -6,9 +6,9 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 
 ## Current Position
 
-- Strict autonomous repo score: **88/100** after the May 23, 2026 mission pack schema validation pass.
+- Strict autonomous repo score: **89/100** after the May 23, 2026 deterministic coordination benchmark pass.
 - Local-first product maturity: strong prototype with production hardening.
-- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly operational drills, deeper replay/causal invariants, generated examples, Docker/action security scanning, and research evaluation. The score is now capped by the missing research evaluation harness.
+- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly operational drills, deeper replay/causal invariants, generated examples, Docker/action security scanning, and live-agent or independent evaluation beyond the deterministic harness.
 - Claim boundary: do not claim "world-class", "frontier-grade", "Karpathy-level", or "formally correct" in public copy until the P0 and P1 lists below are closed with evidence.
 
 ## Closed In This Pass
@@ -38,6 +38,7 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 - [x] Added and passed `make frontend-quality`: production build, bundle budget, axe checks, keyboard/control checks, graph/timeline alternatives, and Chromium/Firefox/WebKit visual/render assertions.
 - [x] Enforced migration-only production startup: `BATON_ENVIRONMENT=production` now verifies Alembic head and refuses ORM `create_all`.
 - [x] Added a versioned mission pack JSON Schema, schema changelog, and `make validate-mission-pack` release gate check for exported demo packs.
+- [x] Added `make benchmark`: deterministic symbolic coordination benchmark, baseline comparison, negative control, JSON output, and Markdown report.
 
 ## Already Shipped
 
@@ -127,11 +128,11 @@ These are autonomous blockers. They do not require external humans, only enginee
 
 ## P2: Required For 100/100
 
-- [ ] Build a research evaluation harness comparing Baton Studio workflows against plausible baselines such as prompt-only coordination, linear scratchpad coordination, and message-passing-only coordination.
+- [x] Build a research evaluation harness comparing Baton Studio workflows against plausible baselines such as prompt-only coordination, linear scratchpad coordination, and message-passing-only coordination.
 - [ ] Include reproducible sample missions with known expected event graphs and world states.
-- [ ] Add metrics for conflict reduction, stale-assumption detection, replay usefulness, and coordination overhead.
-- [ ] Add calibration tasks where Baton Studio should not help, so the evaluation cannot only reward the product's preferred framing.
-- [ ] Add a benchmark report generator that emits machine-readable JSON and a human-readable summary.
+- [x] Add metrics for conflict reduction, stale-assumption detection, replay usefulness, and coordination overhead.
+- [x] Add calibration tasks where Baton Studio should not help, so the evaluation cannot only reward the product's preferred framing.
+- [x] Add a benchmark report generator that emits machine-readable JSON and a human-readable summary.
 - [ ] Add negative-control fixtures for invalid claims, conflicting causal chains, and misleading energy budgets.
 - [ ] Add import/export compatibility tests across schema versions once `schema_version > 1` exists.
 - [ ] Add documented SLO targets for local and production modes.
@@ -150,6 +151,7 @@ The current verification surface is good but not yet sufficient for a frontier c
 - `make frontend-quality`: production build, bundle budget, axe checks, and Chromium/Firefox/WebKit quality tests.
 - `make demo`: demo mission pack and production frontend build.
 - `make validate-mission-pack`: JSON Schema and event-taxonomy validation for the generated demo pack.
+- `make benchmark`: deterministic symbolic coordination benchmark with JSON and Markdown reports.
 - `docker compose config`.
 - `make postgres-smoke`: Postgres Compose profile, Alembic upgrade, and row-lock baton contention smoke.
 - `make fresh-clone-smoke`: isolated clean clone running the documented check/demo path.

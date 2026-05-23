@@ -35,6 +35,9 @@ make demo
 echo "==> mission pack schema validation"
 make validate-mission-pack
 
+echo "==> coordination benchmark"
+make benchmark
+
 echo "==> docker compose config"
 mkdir -p dist
 docker compose config >dist/docker-compose.rendered.yml

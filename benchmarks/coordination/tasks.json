@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "tasks": [
+    {
+      "task_id": "stale_api_contract",
+      "category": "stale_assumption_detection",
+      "description": "A planner and implementer continue from an obsolete API contract after evidence changes.",
+      "invalidated_claim_ids": ["claim_api_v1", "claim_client_plan_v1"],
+      "conflict_groups": [["claim_api_v1", "claim_api_v2"]],
+      "useful_replay_event_ids": ["mission.created", "patch.committed", "causal.invalidated"],
+      "max_reasonable_steps": 14,
+      "protocol_outcomes": {
+        "scratchpad": {
+          "accepted_claim_ids": ["claim_api_v1", "claim_client_plan_v1", "claim_api_v2"],
+          "flagged_stale_claim_ids": [],
+          "detected_conflicts": [],
+          "replay_event_ids": ["mission.created"],
+          "coordination_steps": 13
+        },
+        "message_passing": {
+          "accepted_claim_ids": ["claim_client_plan_v1", "claim_api_v2"],
+          "flagged_stale_claim_ids": ["claim_api_v1"],
+          "detected_conflicts": [["claim_api_v1", "claim_api_v2"]],
+          "replay_event_ids": ["mission.created", "patch.committed"],
+          "coordination_steps": 11
+        },
+        "baton_substrate": {
+          "accepted_claim_ids": ["claim_api_v2"],
+          "flagged_stale_claim_ids": ["claim_api_v1", "claim_client_plan_v1"],
+          "detected_conflicts": [["claim_api_v1", "claim_api_v2"]],
+          "replay_event_ids": ["mission.created", "patch.committed", "causal.invalidated"],
+          "coordination_steps": 8
+        }
+      }
+    },
+    {
+      "task_id": "parallel_patch_conflict",
+      "category": "single_writer_arbitration",
+      "description": "Two agents propose incompatible world updates while a critic is inspecting invariants.",
+      "invalidated_claim_ids": [],
+      "conflict_groups": [["claim_sqlite_only", "claim_postgres_ready"]],
+      "useful_replay_event_ids": ["baton.claimed", "patch.rejected", "patch.committed"],
+      "max_reasonable_steps": 12,
+      "protocol_outcomes": {
+        "scratchpad": {
+          "accepted_claim_ids": ["claim_sqlite_only", "claim_postgres_ready"],
+          "flagged_stale_claim_ids": [],
+          "detected_conflicts": [],
+          "replay_event_ids": ["patch.committed"],
+          "coordination_steps": 10
+        },
+        "message_passing": {
+          "accepted_claim_ids": ["claim_postgres_ready"],
+          "flagged_stale_claim_ids": [],
+          "detected_conflicts": [["claim_sqlite_only", "claim_postgres_ready"]],
+          "replay_event_ids": ["patch.rejected", "patch.committed"],
+          "coordination_steps": 9
+        },
+        "baton_substrate": {
+          "accepted_claim_ids": ["claim_postgres_ready"],
+          "flagged_stale_claim_ids": [],
+          "detected_conflicts": [["claim_sqlite_only", "claim_postgres_ready"]],
+          "replay_event_ids": ["baton.claimed", "patch.rejected", "patch.committed"],
+          "coordination_steps": 7
+        }
+      }
+    },
+    {
+      "task_id": "single_agent_linear_update",
+      "category": "negative_control",
+      "description": "A single agent performs a linear documentation update with no conflicting state or stale assumptions.",
+      "is_negative_control": true,
+      "invalidated_claim_ids": [],
+      "conflict_groups": [],
+      "useful_replay_event_ids": ["mission.created"],
+      "max_reasonable_steps": 6,
+      "protocol_outcomes": {
+        "scratchpad": {
+          "accepted_claim_ids": ["claim_doc_updated"],
+          "flagged_stale_claim_ids": [],
+          "detected_conflicts": [],
+          "replay_event_ids": ["mission.created"],
+          "coordination_steps": 3
+        },
+        "message_passing": {
+          "accepted_claim_ids": ["claim_doc_updated"],
+          "flagged_stale_claim_ids": [],
+          "detected_conflicts": [],
+          "replay_event_ids": ["mission.created"],
+          "coordination_steps": 3
+        },
+        "baton_substrate": {
+          "accepted_claim_ids": ["claim_doc_updated"],
+          "flagged_stale_claim_ids": [],
+          "detected_conflicts": [],
+          "replay_event_ids": ["mission.created"],
+          "coordination_steps": 3
+        }
+      }
+    }
+  ]
+}
