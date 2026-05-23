@@ -28,3 +28,12 @@ class CommitPatchResponse(BaseModel):
     committed: bool
     new_versions: list[dict[str, Any]] = Field(default_factory=list)
     message: str = ""
+
+
+class PatchDetail(BaseModel):
+    proposal_id: str
+    created_at: str
+    actor_id: str
+    status: str
+    patch: Patch
+    violations: list[Violation] = Field(default_factory=list)

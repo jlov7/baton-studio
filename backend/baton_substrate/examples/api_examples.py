@@ -75,12 +75,20 @@ def _json_or_summary(response: Response) -> Any:
 
 
 def _record(method: str, path: str, response: Response) -> dict[str, Any]:
-    return {
+    example = {
         "method": method,
         "path": path,
         "status_code": response.status_code,
         "response": _json_or_summary(response),
     }
+    pagination_headers = {
+        key: response.headers[key]
+        for key in ("x-next-cursor", "x-next-node-cursor", "x-next-edge-cursor")
+        if key in response.headers
+    }
+    if pagination_headers:
+        example["pagination_headers"] = pagination_headers
+    return example
 
 
 async def run_api_examples(out_path: Path) -> dict[str, Any]:
@@ -99,6 +107,7 @@ async def run_api_examples(out_path: Path) -> dict[str, Any]:
             f"/missions/{mission_id}",
             f"/missions/{mission_id}/agents",
             f"/missions/{mission_id}/world",
+            f"/missions/{mission_id}/patches?limit=3",
             f"/missions/{mission_id}/causal/graph",
             f"/missions/{mission_id}/events?limit=3",
         ]

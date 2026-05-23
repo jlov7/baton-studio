@@ -245,6 +245,104 @@ async def test_list_agents_includes_allocated_energy(api_client: AsyncClient) ->
     assert response.json()[0]["energy_balance"] == 5
 
 
+async def test_high_cardinality_read_routes_are_bounded_and_cursor_addressable(
+    api_client: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import baton_substrate.db.engine as db_engine
+    from baton_substrate.services import causal_service
+
+    monkeypatch.setattr(settings, "collection_page_limit_max", 2)
+    monkeypatch.setattr(settings, "entity_version_page_limit_max", 2)
+    monkeypatch.setattr(settings, "event_page_limit_max", 2)
+    mission_id = await _create_mission(api_client, energy_budget=90)
+
+    for index in range(3):
+        response = await api_client.post(
+            f"/missions/{mission_id}/agents",
+            json={
+                "actor_id": f"agent-{index}",
+                "display_name": f"Agent {index}",
+                "role": "researcher",
+            },
+        )
+        assert response.status_code == 200
+
+    agents_page = await api_client.get(f"/missions/{mission_id}/agents?limit=99")
+    assert agents_page.status_code == 200
+    assert [agent["actor_id"] for agent in agents_page.json()] == ["agent-0", "agent-1"]
+    assert agents_page.headers["x-next-cursor"] == "agent-1"
+
+    agents_next = await api_client.get(
+        f"/missions/{mission_id}/agents?after={agents_page.headers['x-next-cursor']}&limit=99"
+    )
+    assert [agent["actor_id"] for agent in agents_next.json()] == ["agent-2"]
+
+    async with db_engine.get_db() as db:
+        await world_service.register_entity_type(db, mission_id, "Evidence")
+        for entity_index in range(3):
+            for version_index in range(3):
+                await world_service.upsert_entity(
+                    db,
+                    mission_id,
+                    f"entity-{entity_index}",
+                    "Evidence",
+                    {"claim": f"v{version_index}"},
+                    "agent-0",
+                )
+        await causal_service.add_edge(db, mission_id, "agent-0", "node-0", "node-1", "supports")
+        await causal_service.add_edge(db, mission_id, "agent-0", "node-1", "node-2", "supports")
+        await causal_service.add_edge(db, mission_id, "agent-0", "node-2", "node-3", "supports")
+
+    world_page = await api_client.get(f"/missions/{mission_id}/world?limit=99&version_limit=99")
+    assert world_page.status_code == 200
+    world_body = world_page.json()
+    assert [entity["entity_id"] for entity in world_body["entities"]] == [
+        "entity-0",
+        "entity-1",
+    ]
+    assert world_page.headers["x-next-cursor"] == "entity-1"
+    assert [version["version"] for version in world_body["entities"][0]["versions"]] == [2, 3]
+
+    world_next = await api_client.get(
+        f"/missions/{mission_id}/world?after={world_page.headers['x-next-cursor']}&limit=99"
+    )
+    assert [entity["entity_id"] for entity in world_next.json()["entities"]] == ["entity-2"]
+
+    graph_page = await api_client.get(
+        f"/missions/{mission_id}/causal/graph?node_limit=99&edge_limit=99"
+    )
+    assert graph_page.status_code == 200
+    graph_body = graph_page.json()
+    assert len(graph_body["nodes"]) == 2
+    assert len(graph_body["edges"]) == 2
+    assert graph_page.headers["x-next-node-cursor"] == graph_body["nodes"][-1]["node_id"]
+    assert graph_page.headers["x-next-edge-cursor"] == graph_body["edges"][-1]["edge_id"]
+
+    for _index in range(3):
+        response = await api_client.post(
+            f"/missions/{mission_id}/patches/propose",
+            json={"actor_id": "agent-0", "patch": {"ops": []}},
+        )
+        assert response.status_code == 200
+
+    patches_page = await api_client.get(f"/missions/{mission_id}/patches?limit=99&status=pending")
+    assert patches_page.status_code == 200
+    assert len(patches_page.json()) == 2
+    assert patches_page.headers["x-next-cursor"] == patches_page.json()[-1]["proposal_id"]
+
+    patches_next = await api_client.get(
+        f"/missions/{mission_id}/patches"
+        f"?after={patches_page.headers['x-next-cursor']}&limit=99&status=pending"
+    )
+    assert len(patches_next.json()) == 1
+
+    events_page = await api_client.get(f"/missions/{mission_id}/events?limit=99")
+    assert events_page.status_code == 200
+    assert len(events_page.json()["events"]) == 2
+    assert events_page.json()["cursor"]
+
+
 async def test_commit_without_baton_is_forbidden(api_client: AsyncClient) -> None:
     mission_id = await _create_mission(api_client)
 

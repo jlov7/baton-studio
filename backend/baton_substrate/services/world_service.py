@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from baton_substrate.config import settings
 from baton_substrate.db.schema import (
     EntityRow,
     EntityTypeRow,
@@ -168,15 +169,34 @@ async def get_world_snapshot(
     db: AsyncSession,
     mission_id: str,
 ) -> WorldSnapshot:
+    snapshot, _cursor = await get_world_snapshot_page(db, mission_id)
+    return snapshot
+
+
+async def get_world_snapshot_page(
+    db: AsyncSession,
+    mission_id: str,
+    *,
+    after: str | None = None,
+    limit: int = 100,
+    version_limit: int = 50,
+) -> tuple[WorldSnapshot, str | None]:
+    limit = max(1, min(limit, settings.collection_page_limit_max))
+    version_limit = max(1, min(version_limit, settings.entity_version_page_limit_max))
     types = await list_entity_types(db, mission_id)
 
-    entity_result = await db.execute(
-        select(EntityRow).where(
-            EntityRow.mission_id == mission_id,
-            EntityRow.deleted_at.is_(None),
-        )
+    entity_stmt = select(EntityRow).where(
+        EntityRow.mission_id == mission_id,
+        EntityRow.deleted_at.is_(None),
     )
-    entity_rows = entity_result.scalars().all()
+    if after:
+        entity_stmt = entity_stmt.where(EntityRow.entity_id > after)
+    entity_result = await db.execute(entity_stmt.order_by(EntityRow.entity_id).limit(limit + 1))
+    entity_rows = list(entity_result.scalars().all())
+    cursor: str | None = None
+    if len(entity_rows) > limit:
+        entity_rows = entity_rows[:limit]
+        cursor = entity_rows[-1].entity_id
 
     entities: list[EntityDetail] = []
     for er in entity_rows:
@@ -186,9 +206,10 @@ async def get_world_snapshot(
                 EntityVersionRow.mission_id == mission_id,
                 EntityVersionRow.entity_id == er.entity_id,
             )
-            .order_by(EntityVersionRow.version)
+            .order_by(EntityVersionRow.version.desc())
+            .limit(version_limit)
         )
-        versions_rows = ver_result.scalars().all()
+        versions_rows = list(reversed(ver_result.scalars().all()))
         if not versions_rows:
             continue
         latest = versions_rows[-1]
@@ -223,4 +244,4 @@ async def get_world_snapshot(
         entity_types=types,
         entities=entities,
         pending_proposals=pending,
-    )
+    ), cursor

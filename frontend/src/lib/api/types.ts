@@ -111,6 +111,15 @@ export interface CommitPatchResponse {
   message: string;
 }
 
+export interface PatchDetail {
+  proposal_id: string;
+  created_at: string;
+  actor_id: string;
+  status: string;
+  patch: Patch;
+  violations: Violation[];
+}
+
 // Baton
 export interface ClaimBatonRequest {
   actor_id: string;

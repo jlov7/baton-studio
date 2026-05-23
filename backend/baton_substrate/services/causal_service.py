@@ -8,6 +8,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from baton_substrate.config import settings
 from baton_substrate.db.schema import CausalEdgeRow, CausalNodeRow
 from baton_substrate.event_taxonomy import EventTypes
 from baton_substrate.models.causal import (
@@ -85,12 +86,39 @@ async def add_edge(
 
 
 async def get_graph(db: AsyncSession, mission_id: str) -> CausalGraphSnapshot:
-    node_result = await db.execute(
-        select(CausalNodeRow).where(CausalNodeRow.mission_id == mission_id)
-    )
-    edge_result = await db.execute(
-        select(CausalEdgeRow).where(CausalEdgeRow.mission_id == mission_id)
-    )
+    graph, _node_cursor, _edge_cursor = await get_graph_page(db, mission_id)
+    return graph
+
+
+async def get_graph_page(
+    db: AsyncSession,
+    mission_id: str,
+    *,
+    node_after: str | None = None,
+    edge_after: str | None = None,
+    node_limit: int = 100,
+    edge_limit: int = 100,
+) -> tuple[CausalGraphSnapshot, str | None, str | None]:
+    node_limit = max(1, min(node_limit, settings.collection_page_limit_max))
+    edge_limit = max(1, min(edge_limit, settings.collection_page_limit_max))
+    node_stmt = select(CausalNodeRow).where(CausalNodeRow.mission_id == mission_id)
+    if node_after:
+        node_stmt = node_stmt.where(CausalNodeRow.node_id > node_after)
+    node_result = await db.execute(node_stmt.order_by(CausalNodeRow.node_id).limit(node_limit + 1))
+    edge_stmt = select(CausalEdgeRow).where(CausalEdgeRow.mission_id == mission_id)
+    if edge_after:
+        edge_stmt = edge_stmt.where(CausalEdgeRow.edge_id > edge_after)
+    edge_result = await db.execute(edge_stmt.order_by(CausalEdgeRow.edge_id).limit(edge_limit + 1))
+    node_rows = list(node_result.scalars().all())
+    edge_rows = list(edge_result.scalars().all())
+    node_cursor: str | None = None
+    edge_cursor: str | None = None
+    if len(node_rows) > node_limit:
+        node_rows = node_rows[:node_limit]
+        node_cursor = node_rows[-1].node_id
+    if len(edge_rows) > edge_limit:
+        edge_rows = edge_rows[:edge_limit]
+        edge_cursor = edge_rows[-1].edge_id
     nodes = [
         CausalNodeDetail(
             node_id=n.node_id,
@@ -99,7 +127,7 @@ async def get_graph(db: AsyncSession, mission_id: str) -> CausalGraphSnapshot:
             metadata=json.loads(n.metadata_json),
             status=n.status,
         )
-        for n in node_result.scalars().all()
+        for n in node_rows
     ]
     edges = [
         CausalEdgeDetail(
@@ -109,9 +137,13 @@ async def get_graph(db: AsyncSession, mission_id: str) -> CausalGraphSnapshot:
             edge_type=e.edge_type,
             metadata=json.loads(e.metadata_json),
         )
-        for e in edge_result.scalars().all()
+        for e in edge_rows
     ]
-    return CausalGraphSnapshot(mission_id=mission_id, nodes=nodes, edges=edges)
+    return (
+        CausalGraphSnapshot(mission_id=mission_id, nodes=nodes, edges=edges),
+        node_cursor,
+        edge_cursor,
+    )
 
 
 async def invalidate_downstream(

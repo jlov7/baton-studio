@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query, Response
 
 from baton_substrate.api.dependencies import require_existing_mission
 import baton_substrate.db.engine as db_engine
@@ -15,9 +15,24 @@ router = APIRouter(
 
 
 @router.get("/world", response_model=WorldSnapshot)
-async def get_world(mission_id: str) -> WorldSnapshot:
+async def get_world(
+    mission_id: str,
+    response: Response,
+    after: str | None = None,
+    limit: int = Query(default=100, ge=1),
+    version_limit: int = Query(default=50, ge=1),
+) -> WorldSnapshot:
     async with db_engine.get_db() as db:
-        return await world_service.get_world_snapshot(db, mission_id)
+        snapshot, cursor = await world_service.get_world_snapshot_page(
+            db,
+            mission_id,
+            after=after,
+            limit=limit,
+            version_limit=version_limit,
+        )
+        if cursor:
+            response.headers["x-next-cursor"] = cursor
+        return snapshot
 
 
 @router.get("/types", response_model=list[EntityTypeSchema])

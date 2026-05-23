@@ -24,6 +24,8 @@ Every HTTP response includes `x-request-id`; callers may provide one with the sa
 
 API responses also include defensive headers: `x-content-type-options: nosniff`, `referrer-policy: no-referrer`, and `x-frame-options: DENY`. Production mode adds HSTS.
 
+High-cardinality read routes are bounded server-side. `limit` values above the configured maximum are capped instead of trusted. Event pages use `BATON_EVENT_PAGE_LIMIT_MAX`; agents, patches, world entities, and causal graph node/edge pages use `BATON_COLLECTION_PAGE_LIMIT_MAX`; per-entity world history uses `BATON_ENTITY_VERSION_PAGE_LIMIT_MAX`. Existing response bodies stay stable, and non-event routes expose continuation cursors in response headers.
+
 ## Common Types
 
 ### Actor
@@ -133,6 +135,13 @@ Returns mission metadata or `404`.
 
 Returns entity type definitions and latest non-deleted entity versions.
 
+Query params:
+- `after`: optional entity cursor, using the last `entity_id` from the previous page
+- `limit`: requested entity count, capped by `BATON_COLLECTION_PAGE_LIMIT_MAX`
+- `version_limit`: requested versions per entity, capped by `BATON_ENTITY_VERSION_PAGE_LIMIT_MAX`
+
+When more entities are available, the response includes `x-next-cursor`.
+
 ### GET /missions/{mission_id}/types
 
 Returns registered entity type definitions.
@@ -169,6 +178,17 @@ Response:
   "violations": []
 }
 ```
+
+### GET /missions/{mission_id}/patches
+
+Returns patch proposals in deterministic `proposal_id` order.
+
+Query params:
+- `after`: optional proposal cursor, using the last `proposal_id` from the previous page
+- `status`: optional filter such as `pending`, `rejected`, or `committed`
+- `limit`: requested patch count, capped by `BATON_COLLECTION_PAGE_LIMIT_MAX`
+
+When more proposals are available, the response includes `x-next-cursor`.
 
 ### POST /missions/{mission_id}/baton/claim
 
@@ -235,6 +255,14 @@ Response:
 
 Returns causal nodes and edges.
 
+Query params:
+- `node_after`: optional node cursor, using the last `node_id` from the previous page
+- `edge_after`: optional edge cursor, using the last `edge_id` from the previous page
+- `node_limit`: requested node count, capped by `BATON_COLLECTION_PAGE_LIMIT_MAX`
+- `edge_limit`: requested edge count, capped by `BATON_COLLECTION_PAGE_LIMIT_MAX`
+
+When more nodes or edges are available, the response includes `x-next-node-cursor` and/or `x-next-edge-cursor`.
+
 ### GET /missions/{mission_id}/energy/{actor_id}
 
 Returns actor balance and mission budget. Missing accounts are created with zero balance.
@@ -258,7 +286,13 @@ Events are ordered by `(ts, event_id)` and response includes the next cursor.
 
 ### GET /missions/{mission_id}/agents
 
-Returns mission agents.
+Returns mission agents in deterministic `actor_id` order.
+
+Query params:
+- `after`: optional actor cursor, using the last `actor_id` from the previous page
+- `limit`: requested agent count, capped by `BATON_COLLECTION_PAGE_LIMIT_MAX`
+
+When more agents are available, the response includes `x-next-cursor`.
 
 ### POST /missions/{mission_id}/agents
 

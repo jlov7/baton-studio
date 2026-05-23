@@ -13,7 +13,7 @@ Outputs:
 - `dist/examples/api-examples.json`
 - `dist/examples/mcp-examples.json`
 
-The API examples run against an isolated in-process FastAPI app backed by SQLite. They cover health, demo creation, mission reads, agent reads, world reads, causal graph reads, event pagination, and mission-pack export.
+The API examples run against an isolated in-process FastAPI app backed by SQLite. They cover health, demo creation, mission reads, agent reads, world reads, patch reads, causal graph reads, event pagination, and mission-pack export.
 
 The MCP examples execute real MCP tool handlers against a deterministic backend mock. They cover health, event taxonomy, world reads, type listing, baton claim, and energy balance.
 

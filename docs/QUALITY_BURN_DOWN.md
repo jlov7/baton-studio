@@ -111,7 +111,7 @@ These are autonomous blockers. They do not require external humans, only enginee
 - [x] Add a backup and restore drill for SQLite mission data and mission packs.
 - [x] Add a Postgres compose profile and migration smoke test.
 - [ ] Add OpenTelemetry-compatible trace IDs or structured spans around route, service, event, and DB operations.
-- [ ] Add bounded pagination tests for events, world snapshots, patches, agents, and causal graph queries.
+- [x] Add bounded pagination tests for events, world snapshots, patches, agents, and causal graph queries.
 - [x] Add event replay determinism tests from exported mission packs.
 - [x] Add causal invalidation tests for branching graphs, repeated invalidations, disconnected nodes, and event-time replay state.
 - [ ] Add invariant tests for delete provenance and historical version readability after delete.

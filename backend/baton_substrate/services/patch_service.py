@@ -8,12 +8,13 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from baton_substrate.config import settings
 from baton_substrate.db.schema import PatchRow
 from baton_substrate.event_taxonomy import EventTypes
 from baton_substrate.invariants.builtin import check_required_id, check_type_registered
 from baton_substrate.invariants.engine import check_patch_op
 from baton_substrate.models.common import Actor, Patch, Violation
-from baton_substrate.models.patch import CommitPatchResponse, ProposePatchResponse
+from baton_substrate.models.patch import CommitPatchResponse, PatchDetail, ProposePatchResponse
 from baton_substrate.services import event_service, world_service
 
 
@@ -137,6 +138,39 @@ async def commit(
         new_versions=new_versions,
         message="Patch committed successfully",
     )
+
+
+async def list_patches(
+    db: AsyncSession,
+    mission_id: str,
+    *,
+    after: str | None = None,
+    status: str | None = None,
+    limit: int = 100,
+) -> tuple[list[PatchDetail], str | None]:
+    limit = max(1, min(limit, settings.collection_page_limit_max))
+    stmt = select(PatchRow).where(PatchRow.mission_id == mission_id)
+    if after:
+        stmt = stmt.where(PatchRow.proposal_id > after)
+    if status:
+        stmt = stmt.where(PatchRow.status == status)
+    result = await db.execute(stmt.order_by(PatchRow.proposal_id).limit(limit + 1))
+    rows = list(result.scalars().all())
+    cursor: str | None = None
+    if len(rows) > limit:
+        rows = rows[:limit]
+        cursor = rows[-1].proposal_id
+    return [
+        PatchDetail(
+            proposal_id=row.proposal_id,
+            created_at=row.created_at,
+            actor_id=row.actor_id,
+            status=row.status,
+            patch=Patch(**json.loads(row.patch_json)),
+            violations=[Violation(**item) for item in json.loads(row.violations_json)],
+        )
+        for row in rows
+    ], cursor
 
 
 async def estimate_commit_energy_cost(

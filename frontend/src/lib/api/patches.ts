@@ -1,10 +1,15 @@
-import { post } from "./client";
+import { get, post } from "./client";
 import type {
   CommitPatchRequest,
   CommitPatchResponse,
+  PatchDetail,
   ProposePatchRequest,
   ProposePatchResponse,
 } from "./types";
+
+export function listPatches(missionId: string) {
+  return get<PatchDetail[]>(`/missions/${missionId}/patches`);
+}
 
 export function proposePatch(missionId: string, req: ProposePatchRequest) {
   return post<ProposePatchResponse>(

@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from baton_substrate.config import settings
 from baton_substrate.db.schema import AgentRow, EnergyAccountRow
 from baton_substrate.event_taxonomy import EventTypes
 from baton_substrate.models.agent import AgentDetail
@@ -67,13 +68,34 @@ async def register(
     )
 
 
-async def list_agents(db: AsyncSession, mission_id: str) -> list[AgentDetail]:
-    result = await db.execute(select(AgentRow).where(AgentRow.mission_id == mission_id))
-    rows = result.scalars().all()
-    balance_result = await db.execute(
-        select(EnergyAccountRow).where(EnergyAccountRow.mission_id == mission_id)
-    )
-    balances = {r.actor_id: r.balance for r in balance_result.scalars().all()}
+async def list_agents(
+    db: AsyncSession,
+    mission_id: str,
+    *,
+    after: str | None = None,
+    limit: int = 100,
+) -> tuple[list[AgentDetail], str | None]:
+    limit = max(1, min(limit, settings.collection_page_limit_max))
+    stmt = select(AgentRow).where(AgentRow.mission_id == mission_id)
+    if after:
+        stmt = stmt.where(AgentRow.actor_id > after)
+    result = await db.execute(stmt.order_by(AgentRow.actor_id).limit(limit + 1))
+    rows = list(result.scalars().all())
+    cursor: str | None = None
+    if len(rows) > limit:
+        rows = rows[:limit]
+        cursor = rows[-1].actor_id
+
+    actor_ids = [r.actor_id for r in rows]
+    balances: dict[str, int] = {}
+    if actor_ids:
+        balance_result = await db.execute(
+            select(EnergyAccountRow).where(
+                EnergyAccountRow.mission_id == mission_id,
+                EnergyAccountRow.actor_id.in_(actor_ids),
+            )
+        )
+        balances = {r.actor_id: r.balance for r in balance_result.scalars().all()}
     return [
         AgentDetail(
             actor_id=r.actor_id,
@@ -85,7 +107,7 @@ async def list_agents(db: AsyncSession, mission_id: str) -> list[AgentDetail]:
             energy_balance=balances.get(r.actor_id, 0),
         )
         for r in rows
-    ]
+    ], cursor
 
 
 async def touch(db: AsyncSession, mission_id: str, actor_id: str) -> None:

@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from baton_substrate.api.dependencies import require_existing_mission
 import baton_substrate.db.engine as db_engine
 from baton_substrate.models.patch import (
     CommitPatchRequest,
     CommitPatchResponse,
+    PatchDetail,
     ProposePatchRequest,
     ProposePatchResponse,
 )
@@ -18,6 +19,27 @@ router = APIRouter(
     tags=["patches"],
     dependencies=[Depends(require_existing_mission)],
 )
+
+
+@router.get("", response_model=list[PatchDetail])
+async def list_patches(
+    mission_id: str,
+    response: Response,
+    after: str | None = None,
+    status: str | None = None,
+    limit: int = Query(default=100, ge=1),
+) -> list[PatchDetail]:
+    async with db_engine.get_db() as db:
+        patches, cursor = await patch_service.list_patches(
+            db,
+            mission_id,
+            after=after,
+            status=status,
+            limit=limit,
+        )
+        if cursor:
+            response.headers["x-next-cursor"] = cursor
+        return patches
 
 
 @router.post("/propose", response_model=ProposePatchResponse)

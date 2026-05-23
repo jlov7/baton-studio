@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from baton_substrate.api.dependencies import require_existing_mission
 import baton_substrate.db.engine as db_engine
@@ -15,9 +15,17 @@ router = APIRouter(
 
 
 @router.get("", response_model=list[AgentDetail])
-async def list_agents(mission_id: str) -> list[AgentDetail]:
+async def list_agents(
+    mission_id: str,
+    response: Response,
+    after: str | None = None,
+    limit: int = Query(default=100, ge=1),
+) -> list[AgentDetail]:
     async with db_engine.get_db() as db:
-        return await agent_service.list_agents(db, mission_id)
+        agents, cursor = await agent_service.list_agents(db, mission_id, after=after, limit=limit)
+        if cursor:
+            response.headers["x-next-cursor"] = cursor
+        return agents
 
 
 @router.post("", response_model=AgentDetail)
