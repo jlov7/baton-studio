@@ -6,6 +6,8 @@ from collections import defaultdict
 
 from fastapi import WebSocket
 
+from baton_substrate.config import settings
+
 logger = logging.getLogger("baton_substrate.ws")
 
 
@@ -27,13 +29,20 @@ class ConnectionManager:
                 if not conns:
                     del self._connections[mission_id]
 
+    async def connection_count(self, mission_id: str) -> int:
+        async with self._lock:
+            return len(self._connections.get(mission_id, []))
+
     async def broadcast(self, mission_id: str, message: dict[str, object]) -> None:
         async with self._lock:
             conns = list(self._connections.get(mission_id, []))
         dead: list[WebSocket] = []
         for ws in conns:
             try:
-                await ws.send_json(message)
+                await asyncio.wait_for(
+                    ws.send_json(message),
+                    timeout=settings.websocket_send_timeout_ms / 1000,
+                )
             except Exception as exc:
                 logger.warning(
                     "websocket_broadcast_failed",

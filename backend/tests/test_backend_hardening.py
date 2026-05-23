@@ -14,7 +14,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from baton_substrate.api.security import _token_from_subprotocol
 from baton_substrate.config import settings
-from baton_substrate.db.schema import EnergyAccountRow, EventRow, MissionRow, PatchRow
+from baton_substrate.db.schema import EnergyAccountRow, EntityRow, EventRow, MissionRow, PatchRow
+from baton_substrate.event_taxonomy import EventTypes
 from baton_substrate.models.common import Actor
 from baton_substrate.services import event_service, export_service, world_service
 
@@ -294,6 +295,191 @@ async def test_import_rejects_large_uncompressed_member(
 
     with pytest.raises(export_service.MissionPackError, match="exceeds upload size"):
         await export_service.import_mission_pack(db, payload)
+
+
+async def test_import_rejects_unknown_or_invalid_event_payloads(api_client: AsyncClient) -> None:
+    now = datetime.now(timezone.utc).isoformat()
+    actor = {"actor_id": "system", "actor_type": "system", "display_name": "System"}
+    unknown = _minimal_pack("mis_unknown_event")
+    unknown["events"] = [{"ts": now, "type": "mission.unregistered", "actor": actor, "payload": {}}]
+    invalid = _minimal_pack("mis_invalid_event")
+    invalid["events"] = [
+        {
+            "ts": now,
+            "type": EventTypes.MISSION_CREATED,
+            "actor": actor,
+            "payload": {"goal": "", "energy_budget": 10},
+        }
+    ]
+
+    unknown_response = await api_client.post(
+        "/missions/import",
+        files={"file": ("pack.zip", _mission_pack_zip(unknown), "application/zip")},
+    )
+    invalid_response = await api_client.post(
+        "/missions/import",
+        files={"file": ("pack.zip", _mission_pack_zip(invalid), "application/zip")},
+    )
+
+    assert unknown_response.status_code == 400
+    assert "Unknown event type" in unknown_response.json()["detail"]
+    assert invalid_response.status_code == 400
+    assert "Invalid payload" in invalid_response.json()["detail"]
+
+
+async def test_import_rejects_deterministic_fuzzed_pack_boundaries(
+    db: AsyncSession,
+) -> None:
+    def zip_member(name: str, payload: bytes) -> bytes:
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr(name, payload)
+        return buffer.getvalue()
+
+    fuzzed_payloads = [
+        zip_member("wrong.json", b"{}"),
+        _mission_pack_zip([]),  # type: ignore[arg-type]
+        _mission_pack_zip({"schema_version": "1", "mission": {}}),  # type: ignore[arg-type]
+        _mission_pack_zip({"schema_version": 99, "mission": {}}),  # type: ignore[arg-type]
+        _mission_pack_zip({"schema_version": 1, "mission": []}),  # type: ignore[arg-type]
+        _mission_pack_zip({**_minimal_pack("mis_fuzz_events"), "events": {}}),
+        _mission_pack_zip({**_minimal_pack("mis_fuzz_energy"), "energy_accounts": [{}]}),
+    ]
+
+    for payload in fuzzed_payloads:
+        with pytest.raises(export_service.MissionPackError):
+            await export_service.import_mission_pack(db, payload)
+
+
+async def test_export_import_round_trip_preserves_rich_mission_state(
+    api_client: AsyncClient,
+    db: AsyncSession,
+) -> None:
+    mission_id = await _create_mission(api_client, energy_budget=200)
+    await _register_evidence_type(mission_id)
+    await api_client.post(
+        f"/missions/{mission_id}/agents",
+        json={"actor_id": "atlas", "display_name": "Atlas", "role": "researcher"},
+    )
+    await api_client.post(f"/missions/{mission_id}/baton/claim", json={"actor_id": "atlas"})
+    accepted = await api_client.post(
+        f"/missions/{mission_id}/patches/propose",
+        json={
+            "actor_id": "atlas",
+            "patch": {
+                "ops": [
+                    {
+                        "op": "upsert",
+                        "type": "Evidence",
+                        "id": "ev-rich",
+                        "value": {"claim": "Export/import must preserve rich state"},
+                    }
+                ]
+            },
+        },
+    )
+    await api_client.post(
+        f"/missions/{mission_id}/patches/commit",
+        json={"actor_id": "atlas", "proposal_id": accepted.json()["proposal_id"]},
+    )
+    await api_client.post(
+        f"/missions/{mission_id}/causal/edge",
+        json={
+            "actor_id": "atlas",
+            "from_id": "ev-rich",
+            "to_id": "ev-downstream",
+            "type": "depends_on",
+            "metadata": {"confidence": "high"},
+        },
+    )
+    rejected = await api_client.post(
+        f"/missions/{mission_id}/patches/propose",
+        json={
+            "actor_id": "atlas",
+            "patch": {
+                "ops": [
+                    {
+                        "op": "upsert",
+                        "type": "MissingType",
+                        "id": "ev-rejected",
+                        "value": {"claim": "This must be rejected"},
+                    }
+                ]
+            },
+        },
+    )
+    delete_proposal = await api_client.post(
+        f"/missions/{mission_id}/patches/propose",
+        json={
+            "actor_id": "atlas",
+            "patch": {"ops": [{"op": "delete", "type": "Evidence", "id": "ev-rich"}]},
+        },
+    )
+    await api_client.post(
+        f"/missions/{mission_id}/patches/commit",
+        json={"actor_id": "atlas", "proposal_id": delete_proposal.json()["proposal_id"]},
+    )
+
+    import baton_substrate.db.engine as db_engine
+
+    actor = Actor(actor_id="system", actor_type="system", display_name="System")
+    async with db_engine.get_db() as write_db:
+        for index in range(120):
+            await event_service.emit(
+                write_db,
+                mission_id,
+                EventTypes.MISSION_STATUS_CHANGED,
+                actor,
+                {"status": "running" if index % 2 == 0 else "paused"},
+            )
+
+    response = await api_client.post(f"/missions/{mission_id}/export")
+    assert response.status_code == 200
+
+    with zipfile.ZipFile(io.BytesIO(response.content), "r") as archive:
+        pack = json.loads(archive.read("mission_pack.json"))
+
+    assert len(pack["events"]) >= 130
+    assert any(entity["deleted_at"] for entity in pack["entities"])
+    assert pack["causal_edges"]
+    assert pack["energy_accounts"]
+    assert any(patch["proposal_id"] == rejected.json()["proposal_id"] for patch in pack["patches"])
+
+    imported_mission_id = await export_service.import_mission_pack(db, _mission_pack_zip(pack))
+    assert imported_mission_id == mission_id
+
+    deleted = (
+        await db.execute(
+            select(EntityRow).where(
+                EntityRow.mission_id == mission_id,
+                EntityRow.entity_id == "ev-rich",
+            )
+        )
+    ).scalar_one()
+    events = (
+        (await db.execute(select(EventRow).where(EventRow.mission_id == mission_id)))
+        .scalars()
+        .all()
+    )
+    accounts = (
+        (
+            await db.execute(
+                select(EnergyAccountRow).where(EnergyAccountRow.mission_id == mission_id)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    rejected_patch = (
+        await db.execute(
+            select(PatchRow).where(PatchRow.proposal_id == rejected.json()["proposal_id"])
+        )
+    ).scalar_one()
+
+    assert deleted.deleted_by == "atlas"
+    assert len(events) == len(pack["events"])
+    assert accounts[0].balance < 200
+    assert rejected_patch.status == "rejected"
 
 
 async def test_event_cursor_handles_same_timestamp_ordering(db: AsyncSession) -> None:

@@ -69,12 +69,14 @@ make e2e      # self-started Playwright suite with isolated test DB; refreshes a
 make demo     # writes dist/demo_pack.zip and builds the frontend
 make release-gate  # audit + check + build + migration + e2e + demo + Docker config/build
 make evidence # writes dist/release-evidence.json from current artifacts
+make postgres-smoke # Postgres migration + row-lock integration smoke
+make fresh-clone-smoke # clean clone with isolated cache/home running check + demo
 ```
 
 Current quality bar:
 
-- backend tests: 90 passing
-- MCP tests: 15 passing
+- backend tests: 104 passing
+- MCP tests: 16 passing
 - Playwright E2E: 21 passing
 - full backend mypy: passing
 - frontend typecheck/lint/build: passing
@@ -82,7 +84,7 @@ Current quality bar:
 
 Frontier claim boundary:
 
-- Current strict autonomous repo score: 78/100 after the May 23, 2026 concurrency and evidence pass.
+- Current strict autonomous repo score: 82/100 after the May 23, 2026 contract, WebSocket, and Postgres smoke pass.
 - The repo is intentionally not claiming "frontier-grade" or "formally correct" yet. See [docs/FRONTIER_RUBRIC.md](docs/FRONTIER_RUBRIC.md) and [docs/QUALITY_BURN_DOWN.md](docs/QUALITY_BURN_DOWN.md) for the harsher bar and remaining burn-down.
 
 ## Production Mode
@@ -134,7 +136,13 @@ Services:
 - backend: [http://localhost:8787](http://localhost:8787)
 - readiness: [http://localhost:8787/ready](http://localhost:8787/ready)
 
-The default compose file uses a named Docker volume for SQLite at `/data/baton.sqlite`. For Postgres, set `BATON_DATABASE_URL` to an async SQLAlchemy URL and run migrations before serving.
+The default compose file uses a named Docker volume for SQLite at `/data/baton.sqlite`. To verify the Postgres path locally:
+
+```bash
+make postgres-smoke
+```
+
+For a Postgres-backed deployment, run the Compose profile, set `BATON_DATABASE_URL` to an async SQLAlchemy URL such as `postgresql+asyncpg://baton:baton@postgres:5432/baton`, and run Alembic before serving.
 
 ## Operations
 
@@ -152,7 +160,7 @@ Production responses include:
 - `x-frame-options: DENY`
 - HSTS in production
 
-Mission packs are zip files containing exactly one `mission_pack.json` with `schema_version: 1`. Import validates zip shape, uncompressed size, nested payload shape, duplicate mission IDs, and schema version before writing.
+Mission packs are zip files containing exactly one `mission_pack.json` with `schema_version: 1`. Import validates zip shape, uncompressed size, nested payload shape, duplicate mission IDs, schema version, event types, and event payload schemas before writing.
 
 ## Architecture
 

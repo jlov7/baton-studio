@@ -22,6 +22,7 @@ This checklist is the practical definition of done for the current local-first r
 - [x] `make e2e` self-starts the browser suite and refreshes screenshots under `assets/ui/`.
 - [x] `make demo` generates `dist/demo_pack.zip` and runs a production frontend build.
 - [x] `make release-gate` runs the full local release sequence.
+- [x] `make postgres-smoke` verifies the Postgres migration and row-lock path.
 
 ## Integration Acceptance
 
@@ -43,8 +44,8 @@ This checklist is the practical definition of done for the current local-first r
 - [x] Concurrent baton contention is stress-tested for the HTTP local-mode path.
 - [x] Concurrent commit idempotency is stress-tested for the HTTP local-mode path.
 - [x] Concurrent energy spend cannot drive negative balances under HTTP local-mode stress.
-- [ ] Event taxonomy is generated from one source of truth.
-- [ ] MCP has full tool-by-tool contract coverage.
+- [x] Event taxonomy is generated from one source of truth.
+- [x] MCP has full tool-by-tool contract coverage.
 - [ ] Cross-browser visual verification is deterministic.
 - [ ] Accessibility and frontend performance budgets are enforced in CI.
 - [x] Release evidence manifest records commit, tool versions, artifact hashes, and gate output.

@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from baton_substrate.db.schema import EnergyAccountRow, MissionRow
+from baton_substrate.event_taxonomy import EventTypes
 from baton_substrate.models.common import Actor
 from baton_substrate.models.energy import EnergyBalanceResponse, EnergySpendResponse
 from baton_substrate.services import event_service
@@ -48,7 +49,7 @@ async def allocate(
     await event_service.emit(
         db,
         mission_id,
-        "energy.allocated",
+        EventTypes.ENERGY_ALLOCATED,
         actor,
         {"actor_id": actor_id, "amount": amount, "new_balance": acct.balance},
     )
@@ -79,7 +80,7 @@ async def auto_allocate(db: AsyncSession, mission_id: str, actor_id: str) -> int
     await event_service.emit(
         db,
         mission_id,
-        "energy.rebalanced",
+        EventTypes.ENERGY_REBALANCED,
         actor,
         {
             "actor_ids": actor_ids,
@@ -134,7 +135,7 @@ async def spend(
     await event_service.emit(
         db,
         mission_id,
-        "energy.spent",
+        EventTypes.ENERGY_SPENT,
         actor,
         {"amount": amount, "reason": reason, "new_balance": acct.balance},
     )

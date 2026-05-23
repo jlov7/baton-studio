@@ -49,11 +49,13 @@ API responses also include defensive headers: `x-content-type-options: nosniff`,
 }
 ```
 
+The versioned source of truth for names, labels, timeline styling, and payload schemas is [EVENT_TAXONOMY.md](EVENT_TAXONOMY.md).
+
 Stable event taxonomy:
 - `mission.created`, `mission.status_changed`
 - `agent.joined`
 - `baton.claimed`, `baton.queued`, `baton.transferred`, `baton.released`, `baton.timeout`
-- `patch.proposed`, `patch.committed`
+- `patch.proposed`, `patch.rejected`, `patch.committed`
 - `causal.edge_added`, `causal.invalidated`
 - `energy.allocated`, `energy.rebalanced`, `energy.spent`
 
@@ -300,4 +302,7 @@ Server emits Event envelopes for the mission. In production mode, authenticate w
 - `Sec-WebSocket-Protocol: baton.auth, baton.token.<base64url-token>` for browser clients.
 - `?token=<token>` only as a compatibility fallback; production proxies should strip query strings from logs if this is used.
 
-Clients may send any text frame to keep the socket alive; subscription is scoped by the URL mission ID.
+Optional query params:
+- `after`: stable event cursor in `ts|event_id` form. When provided, the server replays matching events after that cursor before streaming live events.
+
+Clients may send any text frame to keep the socket alive; subscription is scoped by the URL mission ID. Slow consumers are disconnected after `BATON_WEBSOCKET_SEND_TIMEOUT_MS`.

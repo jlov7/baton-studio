@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from baton_substrate.db.schema import BatonStateRow, MissionRow
+from baton_substrate.event_taxonomy import EventTypes
 from baton_substrate.models.common import Actor
 from baton_substrate.models.mission import MissionResponse
 from baton_substrate.services import event_service
@@ -37,13 +38,14 @@ async def create_mission(
         status="idle",
     )
     db.add(row)
+    await db.flush()
     baton = BatonStateRow(mission_id=mid, holder_actor_id=None, queue_json="[]")
     db.add(baton)
     await db.flush()
     await event_service.emit(
         db,
         mid,
-        "mission.created",
+        EventTypes.MISSION_CREATED,
         SYSTEM_ACTOR,
         {"title": title, "goal": goal, "energy_budget": energy_budget},
     )
@@ -94,7 +96,7 @@ async def update_status(db: AsyncSession, mission_id: str, status: str) -> Missi
     await event_service.emit(
         db,
         mission_id,
-        "mission.status_changed",
+        EventTypes.MISSION_STATUS_CHANGED,
         SYSTEM_ACTOR,
         {"status": status},
     )

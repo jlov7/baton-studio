@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from baton_substrate.config import settings
 from baton_substrate.db.schema import EventRow
+from baton_substrate.event_taxonomy import validate_event_payload
 from baton_substrate.models.common import Actor, EventEnvelope
 from baton_substrate.ws.broadcaster import broadcast_event
 
@@ -50,6 +51,7 @@ async def emit(
     actor: Actor,
     payload: dict[str, Any] | None = None,
 ) -> EventEnvelope:
+    validate_event_payload(event_type, payload or {})
     eid = _event_id()
     ts = _now()
     envelope = EventEnvelope(

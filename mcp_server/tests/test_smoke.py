@@ -14,6 +14,7 @@ async def test_list_tools_exposes_core_surface() -> None:
     tool_names = {tool.name for tool in tools}
 
     assert "baton.health" in tool_names
+    assert "baton.event_taxonomy" in tool_names
     assert "baton.read_world" in tool_names
     assert "baton.commit_patch" in tool_names
     commit_tool = next(tool for tool in tools if tool.name == "baton.commit_patch")
@@ -26,6 +27,7 @@ async def test_all_tools_have_strict_object_schemas() -> None:
 
     assert {tool.name for tool in tools} == {
         "baton.health",
+        "baton.event_taxonomy",
         "baton.read_world",
         "baton.list_types",
         "baton.propose_patch",
@@ -71,6 +73,20 @@ async def test_health_tool_proxies_backend_response(monkeypatch: pytest.MonkeyPa
         monkeypatch.setattr(mcp_main, "client", original_client)
 
     assert json.loads(payload[0].text) == {"ok": True}
+
+
+@pytest.mark.asyncio
+async def test_event_taxonomy_tool_returns_versioned_contract() -> None:
+    payload = await mcp_main.call_tool("baton.event_taxonomy", {})
+    data = json.loads(payload[0].text)
+
+    assert data["schema_version"] == 1
+    assert "mission.created" in data["events"]
+    assert data["events"]["mission.created"]["payload_schema"]["required"] == [
+        "title",
+        "goal",
+        "energy_budget",
+    ]
 
 
 @pytest.mark.asyncio

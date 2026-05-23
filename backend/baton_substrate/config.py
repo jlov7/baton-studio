@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     ]
     max_mission_pack_bytes: int = Field(default=5_000_000, gt=0)
     event_page_limit_max: int = Field(default=500, gt=0, le=5_000)
+    websocket_send_timeout_ms: int = Field(default=2_000, gt=0)
 
     @field_validator("cors_origins", mode="before")
     @classmethod

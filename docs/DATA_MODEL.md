@@ -18,7 +18,7 @@ cd backend && uv run alembic upgrade head
 
 SQLite local mode is a single-node persistence mode. Baton, commit, and energy spend routes use an in-process mission write lock so concurrent requests in one backend process are serialized before touching the database. This protects the default local/demo deployment from duplicate commits and negative energy balances under concurrent HTTP requests.
 
-That lock is not a distributed lock. Multi-process or horizontally scaled production deployments should use Postgres-compatible row-locking semantics and need the Postgres smoke path listed in [QUALITY_BURN_DOWN.md](QUALITY_BURN_DOWN.md) before any multi-process correctness claim.
+That lock is not a distributed lock. Multi-process or horizontally scaled production deployments should use Postgres-compatible row-locking semantics. The repo includes `make postgres-smoke`, which runs Alembic against Postgres and proves concurrent baton claims serialize through database row locks.
 
 ## Tables
 
@@ -157,4 +157,4 @@ The JSON root includes:
 }
 ```
 
-Imports reject duplicate mission IDs and unsupported schema versions. Event payloads are stored as payload objects; legacy nested payloads are parsed during export for compatibility.
+Imports reject duplicate mission IDs, unsupported schema versions, malformed event types, and event payloads that do not match [EVENT_TAXONOMY.md](EVENT_TAXONOMY.md). Event payloads are stored as payload objects; legacy nested payloads are parsed during export for compatibility.

@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from baton_substrate.db.schema import CausalEdgeRow, CausalNodeRow
+from baton_substrate.event_taxonomy import EventTypes
 from baton_substrate.models.causal import (
     AddEdgeResponse,
     CausalEdgeDetail,
@@ -75,7 +76,7 @@ async def add_edge(
     await event_service.emit(
         db,
         mission_id,
-        "causal.edge_added",
+        EventTypes.CAUSAL_EDGE_ADDED,
         actor,
         {"edge_id": edge_id, "from": from_id, "to": to_id, "type": edge_type},
     )
@@ -160,7 +161,7 @@ async def invalidate_downstream(
         await event_service.emit(
             db,
             mission_id,
-            "causal.invalidated",
+            EventTypes.CAUSAL_INVALIDATED,
             actor,
             {"source": start_node_id, "invalidated": invalidated},
         )

@@ -21,6 +21,7 @@ dependencies = [
   "jsonschema>=4.21",
   "python-multipart>=0.0.27",
   "alembic>=1.13",
+  "asyncpg>=0.29",
 ]
 
 [project.optional-dependencies]
@@ -36,6 +37,9 @@ dev = [
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["baton_substrate*"]
+
+[tool.setuptools.package-data]
+"baton_substrate.contracts" = ["*.json"]
 
 [tool.ruff]
 line-length = 100

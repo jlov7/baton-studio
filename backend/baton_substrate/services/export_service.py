@@ -24,6 +24,7 @@ from baton_substrate.db.schema import (
     MissionRow,
     PatchRow,
 )
+from baton_substrate.event_taxonomy import validate_event_payload
 from baton_substrate.services.event_service import parse_payload
 
 MISSION_PACK_SCHEMA_VERSION = 1
@@ -305,6 +306,7 @@ async def import_mission_pack(db: AsyncSession, data: bytes) -> str:
         status=_str_with_default(m, "status", "mission", "exported"),
     )
     db.add(mission)
+    await db.flush()
 
     for index, raw_type in enumerate(_pack_list(pack, "entity_types")):
         t = _mapping(raw_type, f"entity_types[{index}]")
@@ -343,6 +345,8 @@ async def import_mission_pack(db: AsyncSession, data: bytes) -> str:
                 status=_str_with_default(a, "status", f"agents[{index}]", "active"),
             )
         )
+
+    await db.flush()
 
     for index, raw_version in enumerate(_pack_list(pack, "entity_versions")):
         v = _mapping(raw_version, f"entity_versions[{index}]")
@@ -383,6 +387,8 @@ async def import_mission_pack(db: AsyncSession, data: bytes) -> str:
                 status=_str_with_default(n, "status", f"causal_nodes[{index}]", "valid"),
             )
         )
+
+    await db.flush()
 
     for index, raw_edge in enumerate(_pack_list(pack, "causal_edges")):
         e = _mapping(raw_edge, f"causal_edges[{index}]")
@@ -428,14 +434,20 @@ async def import_mission_pack(db: AsyncSession, data: bytes) -> str:
         event_id = (
             _optional_str(ev, "event_id", f"events[{index}]") or f"evt_{uuid.uuid4().hex[:12]}"
         )
+        event_type = _required_str(ev, "type", f"events[{index}]")
+        payload = dict(_object_field(ev, "payload", f"events[{index}]"))
+        try:
+            validate_event_payload(event_type, payload)
+        except ValueError as exc:
+            raise MissionPackError(str(exc)) from exc
         db.add(
             EventRow(
                 event_id=event_id,
                 mission_id=mission_id,
                 ts=_required_str(ev, "ts", f"events[{index}]"),
-                type=_required_str(ev, "type", f"events[{index}]"),
+                type=event_type,
                 actor_json=json.dumps(_object_field(ev, "actor", f"events[{index}]")),
-                payload_json=json.dumps(_object_field(ev, "payload", f"events[{index}]")),
+                payload_json=json.dumps(payload),
             )
         )
 

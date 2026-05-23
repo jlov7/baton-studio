@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from baton_substrate.db.schema import AgentRow, EnergyAccountRow
+from baton_substrate.event_taxonomy import EventTypes
 from baton_substrate.models.agent import AgentDetail
 from baton_substrate.models.common import Actor
 from baton_substrate.services import event_service
@@ -51,7 +52,7 @@ async def register(
     await event_service.emit(
         db,
         mission_id,
-        "agent.joined",
+        EventTypes.AGENT_JOINED,
         actor,
         {"role": role},
     )

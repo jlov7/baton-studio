@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from baton_substrate.db.schema import PatchRow
+from baton_substrate.event_taxonomy import EventTypes
 from baton_substrate.invariants.builtin import check_required_id, check_type_registered
 from baton_substrate.invariants.engine import check_patch_op
 from baton_substrate.models.common import Actor, Patch, Violation
@@ -58,7 +59,7 @@ async def propose(
     await db.flush()
 
     actor = Actor(actor_id=actor_id, actor_type="agent", display_name=actor_id)
-    event_type = "patch.proposed" if accepted else "patch.rejected"
+    event_type = EventTypes.PATCH_PROPOSED if accepted else EventTypes.PATCH_REJECTED
     await event_service.emit(
         db,
         mission_id,
@@ -126,7 +127,7 @@ async def commit(
     await event_service.emit(
         db,
         mission_id,
-        "patch.committed",
+        EventTypes.PATCH_COMMITTED,
         actor,
         {"proposal_id": proposal_id, "new_versions": new_versions},
     )

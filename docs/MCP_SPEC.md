@@ -16,6 +16,10 @@ All tools return JSON text content. Non-2xx backend responses are normalized int
 
 Returns backend health and connection status.
 
+### baton.event_taxonomy
+
+Returns the versioned event taxonomy contract used by the backend, frontend timeline, mission-pack import validation, and docs.
+
 ### baton.list_types
 
 Inputs:

@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from baton_substrate.config import settings
 from baton_substrate.db.schema import BatonStateRow
+from baton_substrate.event_taxonomy import EventTypes
 from baton_substrate.models.baton import BatonStateResponse
 from baton_substrate.models.common import Actor
 from baton_substrate.services import event_service
@@ -60,7 +61,7 @@ async def _auto_release_if_expired(db: AsyncSession, row: BatonStateRow) -> bool
         await event_service.emit(
             db,
             row.mission_id,
-            "baton.timeout",
+            EventTypes.BATON_TIMEOUT,
             actor,
             {"expired_holder": old_holder, "new_holder": row.holder_actor_id},
         )
@@ -88,7 +89,7 @@ async def claim(
         await event_service.emit(
             db,
             mission_id,
-            "baton.claimed",
+            EventTypes.BATON_CLAIMED,
             actor,
             {"holder": actor_id},
         )
@@ -101,7 +102,7 @@ async def claim(
             await event_service.emit(
                 db,
                 mission_id,
-                "baton.queued",
+                EventTypes.BATON_QUEUED,
                 actor,
                 {"position": len(queue)},
             )
@@ -141,7 +142,7 @@ async def release(
         await event_service.emit(
             db,
             mission_id,
-            "baton.transferred",
+            EventTypes.BATON_TRANSFERRED,
             actor,
             {"from": actor_id, "to": next_holder},
         )
@@ -154,7 +155,7 @@ async def release(
     await event_service.emit(
         db,
         mission_id,
-        "baton.released",
+        EventTypes.BATON_RELEASED,
         actor,
         {"released_by": actor_id, "new_holder": row.holder_actor_id},
     )

@@ -31,6 +31,7 @@ uv run pytest -q
 The current server exposes:
 
 - `baton.health`
+- `baton.event_taxonomy`
 - `baton.read_world`
 - `baton.list_types`
 - `baton.propose_patch`

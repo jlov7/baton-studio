@@ -20,3 +20,19 @@ shasum -a 256 -c dist/release-evidence.sha256
 ```
 
 After a successful release gate, `make evidence` can regenerate only the manifest from the current artifacts.
+
+Postgres compatibility is verified by the separate integration gate:
+
+```bash
+make postgres-smoke
+```
+
+It starts the Compose Postgres profile, runs Alembic against `postgresql+asyncpg`, and exercises concurrent baton claims against real row locks.
+
+Fresh-clone reproducibility is verified by:
+
+```bash
+make fresh-clone-smoke
+```
+
+By default it clones the committed repo into a temporary workspace with isolated `HOME`, `XDG_CACHE_HOME`, Corepack, and pnpm state, then runs `make check` and `make demo`.

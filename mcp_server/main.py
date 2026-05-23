@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import json
 import os
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -11,6 +13,13 @@ from mcp.server.stdio import stdio_server
 from mcp.types import TextContent, Tool
 
 BASE_URL = os.environ.get("BATON_BACKEND_URL", "http://localhost:8787")
+EVENT_TAXONOMY_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "backend"
+    / "baton_substrate"
+    / "contracts"
+    / "event_taxonomy.json"
+)
 
 server = Server("baton-studio")
 client = httpx.AsyncClient(base_url=BASE_URL, timeout=30.0)
@@ -30,6 +39,14 @@ def _error(msg: str, details: Any = None) -> list[TextContent]:
 def _auth_headers() -> dict[str, str]:
     token = os.environ.get("BATON_API_KEY")
     return {"Authorization": f"Bearer {token}"} if token else {}
+
+
+@lru_cache
+def _event_taxonomy() -> dict[str, Any]:
+    data = json.loads(EVENT_TAXONOMY_PATH.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError("Event taxonomy root must be an object")
+    return data
 
 
 async def _request_json(
@@ -66,6 +83,11 @@ async def list_tools() -> list[Tool]:
         Tool(
             name="baton.health",
             description="Check backend health and connection status",
+            inputSchema={"type": "object", "properties": {}, "required": []},
+        ),
+        Tool(
+            name="baton.event_taxonomy",
+            description="Read the versioned Baton event taxonomy contract",
             inputSchema={"type": "object", "properties": {}, "required": []},
         ),
         Tool(
@@ -210,6 +232,9 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
         if name == "baton.health":
             data, error = await _request_json("GET", "/health", error_message="Health check failed")
             return error or _text(data)
+
+        elif name == "baton.event_taxonomy":
+            return _text(_event_taxonomy())
 
         elif name == "baton.read_world":
             mid = arguments["mission_id"]

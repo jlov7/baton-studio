@@ -4,7 +4,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect, WebSocketExceptio
 
 from baton_substrate.api.security import authorize_websocket
 import baton_substrate.db.engine as db_engine
-from baton_substrate.services import mission_service
+from baton_substrate.services import event_service, mission_service
 from baton_substrate.ws.manager import manager
 
 router = APIRouter(tags=["websocket"])
@@ -20,6 +20,12 @@ async def mission_ws(websocket: WebSocket, mission_id: str) -> None:
                 reason=f"Mission {mission_id} not found",
             )
     await manager.connect(mission_id, websocket, subprotocol=subprotocol)
+    after = websocket.query_params.get("after")
+    if after:
+        async with db_engine.get_db() as db:
+            events, _cursor = await event_service.query(db, mission_id, after=after)
+        for event in events:
+            await websocket.send_json(event.model_dump())
     try:
         while True:
             _ = await websocket.receive_text()

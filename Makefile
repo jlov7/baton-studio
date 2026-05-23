@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: dev backend frontend check audit test e2e demo release-gate evidence clean
+.PHONY: dev backend frontend check audit test e2e demo release-gate evidence postgres-smoke fresh-clone-smoke clean
 
 dev:
 	@echo "Starting backend + frontend..."
@@ -13,6 +13,7 @@ frontend:
 	cd frontend && pnpm install --frozen-lockfile && pnpm dev
 
 check:
+	python3 scripts/check_event_taxonomy_sync.py
 	cd backend && uv sync --extra dev && uv run ruff check . && uv run ruff format --check . && uv run mypy baton_substrate && uv run pytest -q
 	cd frontend && pnpm install --frozen-lockfile && pnpm audit --audit-level moderate && pnpm lint && pnpm typecheck
 	cd mcp_server && uv sync --extra dev && uv run pytest -q
@@ -37,6 +38,12 @@ release-gate:
 
 evidence:
 	python3 scripts/write_release_manifest.py
+
+postgres-smoke:
+	./scripts/postgres_smoke.sh
+
+fresh-clone-smoke:
+	./scripts/fresh_clone_smoke.sh
 
 clean:
 	rm -rf backend/.venv backend/*.sqlite frontend/node_modules frontend/.next dist

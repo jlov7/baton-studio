@@ -45,21 +45,21 @@ The last cap is not a blocker for autonomous engineering work. It is a blocker f
 | --- | ---: | --- | --- |
 | Product thesis and wedge | 10 | A technically serious buyer understands the pain, the differentiator, and why local-first is a strength within one minute. | Strong concept and good docs, but still needs a benchmark showing advantage over baseline agent workflows. |
 | Frontend operator UX | 12 | Mission, World, Graph, Timeline, Export, and inspector flows are dense, readable, responsive, stateful, accessible, and visually distinctive without ornament. | Strong control-room direction with E2E coverage; needs cross-browser visual budget, a11y scan, keyboard completeness, and perf budgets. |
-| Substrate semantics | 14 | Event taxonomy, world model, causal invalidation, baton, energy, replay, and import/export schemas are versioned contracts with property tests. | Useful implementation exists; contracts still need a single generated source of truth and deeper adversarial tests. |
-| Backend correctness and concurrency | 14 | Atomic baton/commit/energy behavior is stress-tested under contention and does not depend on optimistic assumptions. | Row-locking semantics are used where supported; SQLite local mode and commit/energy races need explicit stress evidence. |
-| Security and trust boundaries | 12 | Auth, CORS, request IDs, headers, upload bounds, zip validation, rate limits, token hygiene, threat model, and dependency audits are continuously verified. | Dependency audits and baseline production auth are in place; rate limiting, token rotation guidance, and query-token leakage mitigation remain. |
-| MCP product surface | 8 | Every tool has schema tests, auth tests, structured error tests, backend failure tests, and examples that work from a fresh clone. | Smoke and several contract tests exist; full matrix coverage remains. |
-| Verification and reproducibility | 14 | One release gate proves lint, typecheck, unit tests, contract tests, audits, E2E, screenshots, demo pack, migrations, Docker, and artifact freshness. | Gates exist, but the repo needs one canonical release gate and a current evidence manifest. |
-| Operations and deployment | 8 | Docker, readiness, metrics, migration flow, backups, restore drill, Postgres path, log shape, and failure-mode docs are tested. | Docker and health surfaces exist; restore drill, Postgres smoke, and migration-only production discipline remain. |
-| Documentation and public repo hygiene | 8 | README, architecture, API, MCP, UX, data model, security policy, contribution flow, and claim boundaries are precise and current. | Good public docs; previous burn-down overclaimed completion and needed this stricter rubric. |
+| Substrate semantics | 14 | Event taxonomy, world model, causal invalidation, baton, energy, replay, and import/export schemas are versioned contracts with property tests. | Event taxonomy and payload schemas are now versioned and enforced; causal invalidation and replay determinism still need deeper adversarial coverage. |
+| Backend correctness and concurrency | 14 | Atomic baton/commit/energy behavior is stress-tested under contention and does not depend on optimistic assumptions. | SQLite HTTP races and Postgres row-lock baton semantics now have evidence; broader Postgres commit/energy and multi-process coverage remain. |
+| Security and trust boundaries | 12 | Auth, CORS, request IDs, headers, upload bounds, zip validation, rate limits, token hygiene, threat model, and dependency audits are continuously verified. | Strong baseline with threat model, scoped tokens, audits, and WebSocket token mitigation; true app-level rate limiting remains deployment guidance rather than built-in enforcement. |
+| MCP product surface | 8 | Every tool has schema tests, auth tests, structured error tests, backend failure tests, and examples that work from a fresh clone. | Tool schemas and structured error paths are covered, and MCP exposes the event taxonomy; executable fresh-clone examples remain open. |
+| Verification and reproducibility | 14 | One release gate proves lint, typecheck, unit tests, contract tests, audits, E2E, screenshots, demo pack, migrations, Docker, and artifact freshness. | Canonical gate and release evidence exist, plus a separate Postgres smoke; fresh-clone proof and visual/a11y/perf budgets still cap the score. |
+| Operations and deployment | 8 | Docker, readiness, metrics, migration flow, backups, restore drill, Postgres path, log shape, and failure-mode docs are tested. | Docker, readiness, metrics, migration, and Postgres smoke exist; backup/restore drill and migration-only production startup remain. |
+| Documentation and public repo hygiene | 8 | README, architecture, API, MCP, UX, data model, security policy, contribution flow, and claim boundaries are precise and current. | Public docs are substantially current and explicit about claim boundaries; remaining docs should add operations drills and executable examples. |
 
 ## Current Score
 
-Current strict autonomous repo score after the concurrency and evidence pass is **78/100**. The remaining cap is driven by missing event payload schemas, Postgres-compatible concurrency evidence, broader WebSocket tests, cross-browser visual verification, and a real research evaluation harness.
+Current strict autonomous repo score after the contract, WebSocket, and Postgres smoke pass is **82/100**. The remaining cap is driven by missing deterministic cross-browser visual verification, accessibility/performance budgets, fresh-clone proof, operational drills, and a real research evaluation harness.
 
 That score is deliberately lower than a normal product-readiness score. Baton Studio is a strong local-first product prototype, but frontier-grade scrutiny requires stronger concurrency, adversarial, reproducibility, performance, and evaluation evidence.
 
-## The Path From 78 To 100
+## The Path From 82 To 100
 
 The score does not rise through prose. It rises only when a blocker has:
 

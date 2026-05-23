@@ -6,9 +6,9 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 
 ## Current Position
 
-- Strict autonomous repo score: **78/100** after the May 23, 2026 concurrency and evidence pass.
+- Strict autonomous repo score: **82/100** after the May 23, 2026 contract, WebSocket, and Postgres smoke pass.
 - Local-first product maturity: strong prototype with production hardening.
-- Frontier-lab maturity: not yet. The remaining gaps are mostly Postgres concurrency evidence, event schemas, adversarial import/export contracts, visual/performance budgets, and research evaluation.
+- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly deterministic visual verification, accessibility/performance budgets, fresh-clone proof, operational drills, and research evaluation.
 - Claim boundary: do not claim "world-class", "frontier-grade", "Karpathy-level", or "formally correct" in public copy until the P0 and P1 lists below are closed with evidence.
 
 ## Closed In This Pass
@@ -28,6 +28,13 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 - [x] Moved browser WebSocket auth off query strings and onto `Sec-WebSocket-Protocol` token transport.
 - [x] Added a threat model with deployment guidance, SQLite concurrency limits, and token rotation guidance.
 - [x] Expanded MCP contract tests across every tool schema and backend error shape.
+- [x] Added a versioned event taxonomy contract consumed by backend validation, frontend timeline rendering, MCP, and docs.
+- [x] Added event payload schema tests and mission-pack import rejection for malformed event payloads.
+- [x] Added rich import/export round-trip coverage for large event logs, deleted entities, causal edges, energy accounts, and rejected patches.
+- [x] Added deterministic parser boundary fuzz tests for mission packs.
+- [x] Added WebSocket tests for auth, stale mission rejection, disconnect cleanup, cursor replay, and slow consumer removal.
+- [x] Added and passed `make postgres-smoke`, which runs Alembic against Postgres and proves row-lock baton contention semantics.
+- [x] Added and passed `make fresh-clone-smoke` for isolated clone reproducibility.
 
 ## Already Shipped
 
@@ -46,6 +53,7 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 - [x] `/ready` deploy readiness.
 - [x] Prometheus-style `/metrics`.
 - [x] Mission pack import validation for malformed zips, oversized uncompressed payloads, duplicate IDs, invalid nested shapes, and unsupported schema versions.
+- [x] Mission pack import validation for stable event types and event payload schemas.
 - [x] Event cursor ordering for same-timestamp events.
 - [x] Energy spend validation and commit energy gates.
 - [x] Demo energy rebalancing so balances do not exceed mission budget.
@@ -69,13 +77,13 @@ These are autonomous blockers. They do not require external humans, only enginee
 - [x] Add baton contention stress tests with concurrent claim, queue, release, timeout, and stale lease scenarios for the local HTTP path.
 - [x] Add commit race tests proving a pending proposal can commit at most once under concurrent requests for the local HTTP path.
 - [x] Add energy spend race tests proving balances cannot go negative under concurrent spends for the local HTTP path.
-- [ ] Add a Postgres-compatible integration smoke path for row-level locking semantics.
+- [x] Add a Postgres-compatible integration smoke path for row-level locking semantics.
 - [x] Document SQLite's local-mode concurrency limits honestly and test the expected local behavior.
-- [ ] Move event taxonomy into a single versioned source of truth consumed by backend, frontend, MCP, and docs.
-- [ ] Add event payload schema tests for every `mission.*`, `agent.*`, `baton.*`, `patch.*`, `causal.*`, and `energy.*` event.
-- [ ] Add import/export round-trip tests with large event logs, deleted entities, causal edges, energy accounts, and rejected patches.
-- [ ] Add property or fuzz tests for mission pack parser boundaries.
-- [ ] Add WebSocket subscription tests for auth, stale mission, disconnect, cursor resume, and slow consumer behavior.
+- [x] Move event taxonomy into a single versioned source of truth consumed by backend, frontend, MCP, and docs.
+- [x] Add event payload schema tests for every `mission.*`, `agent.*`, `baton.*`, `patch.*`, `causal.*`, and `energy.*` event.
+- [x] Add import/export round-trip tests with large event logs, deleted entities, causal edges, energy accounts, and rejected patches.
+- [x] Add property or fuzz tests for mission pack parser boundaries.
+- [x] Add WebSocket subscription tests for auth, stale mission, disconnect, cursor resume, and slow consumer behavior.
 - [x] Add rate limiting or documented deployment guidance for production mode.
 - [x] Remove or mitigate WebSocket query-token leakage risk for production deployments.
 - [x] Add token rotation and revocation guidance for scoped API keys.
@@ -84,13 +92,13 @@ These are autonomous blockers. They do not require external humans, only enginee
 - [ ] Add accessibility checks for keyboard navigation, focus traps, color contrast, labels, and graph/timeline alternatives.
 - [ ] Add frontend performance budgets for bundle size, initial load, graph render, timeline render, and replay interaction.
 - [x] Add MCP contract tests for every tool schema, auth failure, backend non-200 response, malformed backend response, and connection failure.
-- [ ] Add a fresh-clone smoke script that proves README quickstart commands work on an empty machine profile.
+- [x] Add a fresh-clone smoke script that proves README quickstart commands work on an empty machine profile.
 
 ## P1: Required For 90+
 
 - [ ] Enforce migration-only production startup or make `create_all` impossible in production mode.
 - [ ] Add a backup and restore drill for SQLite mission data and mission packs.
-- [ ] Add a Postgres compose profile and migration smoke test.
+- [x] Add a Postgres compose profile and migration smoke test.
 - [ ] Add OpenTelemetry-compatible trace IDs or structured spans around route, service, event, and DB operations.
 - [ ] Add bounded pagination tests for events, world snapshots, patches, agents, and causal graph queries.
 - [ ] Add event replay determinism tests from exported mission packs.
@@ -138,6 +146,8 @@ The current verification surface is good but not yet sufficient for a frontier c
 - `make e2e`: browser E2E and screenshot refresh.
 - `make demo`: demo mission pack and production frontend build.
 - `docker compose config`.
+- `make postgres-smoke`: Postgres Compose profile, Alembic upgrade, and row-lock baton contention smoke.
+- `make fresh-clone-smoke`: isolated clean clone running the documented check/demo path.
 - `docker compose build`.
 
 The repo now includes `make release-gate` to run those gates in one sequence.

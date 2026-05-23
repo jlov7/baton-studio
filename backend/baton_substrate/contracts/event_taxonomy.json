@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "description": "Stable Baton Studio event taxonomy. Backend emission, mission-pack import, timeline rendering, MCP discovery, and docs must use this contract.",
+  "events": {
+    "mission.created": {
+      "label": "Mission Created",
+      "domain": "mission",
+      "description": "A mission was created.",
+      "ui": { "dot": "bg-zinc-400", "bg": "" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "goal", "energy_budget"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "goal": { "type": "string" },
+          "energy_budget": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "example_payload": { "title": "Demo", "goal": "", "energy_budget": 1000 }
+    },
+    "mission.status_changed": {
+      "label": "Mission Status Changed",
+      "domain": "mission",
+      "description": "A mission status changed.",
+      "ui": { "dot": "bg-zinc-300", "bg": "" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status"],
+        "properties": {
+          "status": { "type": "string", "enum": ["idle", "running", "paused", "exported"] }
+        }
+      },
+      "example_payload": { "status": "running" }
+    },
+    "agent.joined": {
+      "label": "Agent Joined",
+      "domain": "agent",
+      "description": "An agent joined or refreshed its mission registration.",
+      "ui": { "dot": "bg-emerald-400", "bg": "" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role"],
+        "properties": {
+          "role": { "type": "string", "minLength": 1 }
+        }
+      },
+      "example_payload": { "role": "researcher" }
+    },
+    "baton.timeout": {
+      "label": "Baton Timeout",
+      "domain": "baton",
+      "description": "A baton lease expired and ownership was released or promoted.",
+      "ui": { "dot": "bg-amber-500", "bg": "bg-amber-500/5" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["expired_holder", "new_holder"],
+        "properties": {
+          "expired_holder": { "type": "string", "minLength": 1 },
+          "new_holder": { "type": ["string", "null"] }
+        }
+      },
+      "example_payload": { "expired_holder": "atlas", "new_holder": "sentinel" }
+    },
+    "baton.claimed": {
+      "label": "Baton Claimed",
+      "domain": "baton",
+      "description": "An actor became the baton holder.",
+      "ui": { "dot": "bg-amber-400", "bg": "bg-amber-500/5" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["holder"],
+        "properties": {
+          "holder": { "type": "string", "minLength": 1 }
+        }
+      },
+      "example_payload": { "holder": "atlas" }
+    },
+    "baton.queued": {
+      "label": "Baton Queued",
+      "domain": "baton",
+      "description": "An actor entered the baton queue.",
+      "ui": { "dot": "bg-amber-400/30", "bg": "" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["position"],
+        "properties": {
+          "position": { "type": "integer", "minimum": 1 }
+        }
+      },
+      "example_payload": { "position": 1 }
+    },
+    "baton.transferred": {
+      "label": "Baton Transferred",
+      "domain": "baton",
+      "description": "The baton moved from one actor to another.",
+      "ui": { "dot": "bg-amber-300", "bg": "bg-amber-500/5" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to"],
+        "properties": {
+          "from": { "type": "string", "minLength": 1 },
+          "to": { "type": "string", "minLength": 1 }
+        }
+      },
+      "example_payload": { "from": "atlas", "to": "sentinel" }
+    },
+    "baton.released": {
+      "label": "Baton Released",
+      "domain": "baton",
+      "description": "An actor released the baton.",
+      "ui": { "dot": "bg-amber-400/50", "bg": "" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["released_by", "new_holder"],
+        "properties": {
+          "released_by": { "type": "string", "minLength": 1 },
+          "new_holder": { "type": ["string", "null"] }
+        }
+      },
+      "example_payload": { "released_by": "atlas", "new_holder": null }
+    },
+    "patch.proposed": {
+      "label": "Patch Proposed",
+      "domain": "patch",
+      "description": "A patch passed invariant checks and is pending commit.",
+      "ui": { "dot": "bg-blue-400", "bg": "bg-blue-500/5" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["proposal_id", "accepted", "violations", "ops_count"],
+        "properties": {
+          "proposal_id": { "type": "string", "minLength": 1 },
+          "accepted": { "type": "boolean", "const": true },
+          "violations": { "type": "array", "items": { "type": "object" } },
+          "ops_count": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "example_payload": {
+        "proposal_id": "prop_example",
+        "accepted": true,
+        "violations": [],
+        "ops_count": 1
+      }
+    },
+    "patch.rejected": {
+      "label": "Patch Rejected",
+      "domain": "patch",
+      "description": "A patch failed hard invariant checks.",
+      "ui": { "dot": "bg-red-400", "bg": "bg-red-500/5" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["proposal_id", "accepted", "violations", "ops_count"],
+        "properties": {
+          "proposal_id": { "type": "string", "minLength": 1 },
+          "accepted": { "type": "boolean", "const": false },
+          "violations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": ["severity", "code", "message"],
+              "properties": {
+                "severity": { "type": "string", "enum": ["hard", "soft"] },
+                "code": { "type": "string" },
+                "message": { "type": "string" }
+              }
+            }
+          },
+          "ops_count": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "example_payload": {
+        "proposal_id": "prop_bad",
+        "accepted": false,
+        "violations": [
+          { "severity": "hard", "code": "type_not_registered", "message": "Unknown type" }
+        ],
+        "ops_count": 1
+      }
+    },
+    "patch.committed": {
+      "label": "Patch Committed",
+      "domain": "patch",
+      "description": "A pending patch was applied to the world model.",
+      "ui": { "dot": "bg-emerald-400", "bg": "bg-emerald-500/5" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["proposal_id", "new_versions"],
+        "properties": {
+          "proposal_id": { "type": "string", "minLength": 1 },
+          "new_versions": { "type": "array", "items": { "type": "object" } }
+        }
+      },
+      "example_payload": {
+        "proposal_id": "prop_example",
+        "new_versions": [{ "entity_id": "ent_1", "type": "Evidence", "version": 1 }]
+      }
+    },
+    "causal.edge_added": {
+      "label": "Causal Edge Added",
+      "domain": "causal",
+      "description": "A causal edge was added between two graph nodes.",
+      "ui": { "dot": "bg-purple-400", "bg": "" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["edge_id", "from", "to", "type"],
+        "properties": {
+          "edge_id": { "type": "string", "minLength": 1 },
+          "from": { "type": "string", "minLength": 1 },
+          "to": { "type": "string", "minLength": 1 },
+          "type": { "type": "string", "minLength": 1 }
+        }
+      },
+      "example_payload": {
+        "edge_id": "edg_example",
+        "from": "hypothesis",
+        "to": "experiment",
+        "type": "depends_on"
+      }
+    },
+    "causal.invalidated": {
+      "label": "Causal Invalidated",
+      "domain": "causal",
+      "description": "Downstream causal nodes were marked stale.",
+      "ui": { "dot": "bg-red-400", "bg": "bg-red-500/5" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "invalidated"],
+        "properties": {
+          "source": { "type": "string", "minLength": 1 },
+          "invalidated": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "uniqueItems": true
+          }
+        }
+      },
+      "example_payload": { "source": "hypothesis", "invalidated": ["experiment", "report"] }
+    },
+    "energy.allocated": {
+      "label": "Energy Allocated",
+      "domain": "energy",
+      "description": "Energy was allocated to an actor.",
+      "ui": { "dot": "bg-cyan-300", "bg": "bg-cyan-500/5" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["actor_id", "amount", "new_balance"],
+        "properties": {
+          "actor_id": { "type": "string", "minLength": 1 },
+          "amount": { "type": "integer", "minimum": 1 },
+          "new_balance": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "example_payload": { "actor_id": "atlas", "amount": 100, "new_balance": 100 }
+    },
+    "energy.rebalanced": {
+      "label": "Energy Rebalanced",
+      "domain": "energy",
+      "description": "Mission energy was rebalanced across active actors.",
+      "ui": { "dot": "bg-cyan-300", "bg": "bg-cyan-500/5" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["actor_ids", "mission_budget", "base_share"],
+        "properties": {
+          "actor_ids": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "mission_budget": { "type": "integer", "minimum": 1 },
+          "base_share": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "example_payload": {
+        "actor_ids": ["atlas", "sentinel"],
+        "mission_budget": 100,
+        "base_share": 50
+      }
+    },
+    "energy.spent": {
+      "label": "Energy Spent",
+      "domain": "energy",
+      "description": "An actor spent energy.",
+      "ui": { "dot": "bg-cyan-400", "bg": "" },
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["amount", "reason", "new_balance"],
+        "properties": {
+          "amount": { "type": "integer", "minimum": 1 },
+          "reason": { "type": "string" },
+          "new_balance": { "type": "integer", "minimum": 0 }
+        }
+      },
+      "example_payload": { "amount": 10, "reason": "commit", "new_balance": 90 }
+    }
+  }
+}
