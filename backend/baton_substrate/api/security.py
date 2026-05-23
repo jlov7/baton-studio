@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import base64
+import binascii
 import logging
 import time
 import uuid
@@ -24,6 +26,8 @@ PUBLIC_PATHS = {
 }
 
 ROLE_RANK = {"reader": 0, "operator": 1, "admin": 2}
+AUTH_SUBPROTOCOL = "baton.auth"
+TOKEN_SUBPROTOCOL_PREFIX = "baton.token."
 
 
 def _is_production() -> bool:
@@ -73,6 +77,23 @@ def _required_role(method: str, path: str) -> str:
 
 def auth_ready() -> bool:
     return not _is_production() or bool(_configured_key_roles())
+
+
+def _websocket_protocols(raw_header: str | None) -> list[str]:
+    return [part.strip() for part in (raw_header or "").split(",") if part.strip()]
+
+
+def _token_from_subprotocol(raw_header: str | None) -> str | None:
+    for protocol in _websocket_protocols(raw_header):
+        if not protocol.startswith(TOKEN_SUBPROTOCOL_PREFIX):
+            continue
+        encoded = protocol.removeprefix(TOKEN_SUBPROTOCOL_PREFIX)
+        padded = encoded + ("=" * (-len(encoded) % 4))
+        try:
+            return base64.urlsafe_b64decode(padded.encode("ascii")).decode("utf-8")
+        except (binascii.Error, UnicodeDecodeError):
+            return None
+    return None
 
 
 class RequestIdMiddleware(BaseHTTPMiddleware):
@@ -161,13 +182,21 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         return response
 
 
-async def authorize_websocket(websocket: WebSocket) -> None:
+async def authorize_websocket(websocket: WebSocket) -> str | None:
     if not _is_production():
-        return
+        return None
+    protocols = _websocket_protocols(websocket.headers.get("sec-websocket-protocol"))
+    protocol_token = _token_from_subprotocol(websocket.headers.get("sec-websocket-protocol"))
+    if protocol_token and _has_role(_configured_key_roles().get(protocol_token), "reader"):
+        return AUTH_SUBPROTOCOL if AUTH_SUBPROTOCOL in protocols else None
     authorization = websocket.headers.get("authorization")
     token = websocket.query_params.get("token")
     if token and _has_role(_configured_key_roles().get(token), "reader"):
-        return
+        logger.warning(
+            "websocket_query_token_used",
+            extra={"path": websocket.url.path},
+        )
+        return None
     if _has_role(_auth_role(authorization), "reader"):
-        return
+        return None
     raise WebSocketException(code=status.WS_1008_POLICY_VIOLATION, reason="Unauthorized")

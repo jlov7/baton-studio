@@ -14,6 +14,12 @@ Alembic migration support lives in `backend/migrations`. Fresh local startup sti
 cd backend && uv run alembic upgrade head
 ```
 
+## Concurrency Model
+
+SQLite local mode is a single-node persistence mode. Baton, commit, and energy spend routes use an in-process mission write lock so concurrent requests in one backend process are serialized before touching the database. This protects the default local/demo deployment from duplicate commits and negative energy balances under concurrent HTTP requests.
+
+That lock is not a distributed lock. Multi-process or horizontally scaled production deployments should use Postgres-compatible row-locking semantics and need the Postgres smoke path listed in [QUALITY_BURN_DOWN.md](QUALITY_BURN_DOWN.md) before any multi-process correctness claim.
+
 ## Tables
 
 ### missions

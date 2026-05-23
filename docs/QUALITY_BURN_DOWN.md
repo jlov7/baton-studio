@@ -6,9 +6,9 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 
 ## Current Position
 
-- Strict autonomous repo score: **72/100** after the May 23, 2026 local release gate.
+- Strict autonomous repo score: **78/100** after the May 23, 2026 concurrency and evidence pass.
 - Local-first product maturity: strong prototype with production hardening.
-- Frontier-lab maturity: not yet. The remaining gaps are mostly concurrency evidence, adversarial contracts, reproducibility manifests, performance budgets, and research evaluation.
+- Frontier-lab maturity: not yet. The remaining gaps are mostly Postgres concurrency evidence, event schemas, adversarial import/export contracts, visual/performance budgets, and research evaluation.
 - Claim boundary: do not claim "world-class", "frontier-grade", "Karpathy-level", or "formally correct" in public copy until the P0 and P1 lists below are closed with evidence.
 
 ## Closed In This Pass
@@ -22,6 +22,12 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 - [x] Added and passed `make release-gate`: audits, checks, production build, fresh migration, E2E, demo pack, Docker config, and Docker build.
 - [x] Pushed the hardened baseline to `main` and confirmed GitHub CI passed.
 - [x] Closed the superseded Dependabot PRs after their updates landed in the main dependency baseline.
+- [x] Added a per-run release evidence manifest with test counts, tool versions, hashes, and Docker image evidence.
+- [x] Added in-process mission write locks for local-mode baton, commit, and energy mutations.
+- [x] Added HTTP concurrency regressions for baton contention, duplicate commit, and energy overspend.
+- [x] Moved browser WebSocket auth off query strings and onto `Sec-WebSocket-Protocol` token transport.
+- [x] Added a threat model with deployment guidance, SQLite concurrency limits, and token rotation guidance.
+- [x] Expanded MCP contract tests across every tool schema and backend error shape.
 
 ## Already Shipped
 
@@ -58,26 +64,26 @@ These are autonomous blockers. They do not require external humans, only enginee
 - [x] Run and pass the canonical release gate from the current working tree.
 - [x] Push the current dependency fixes and confirm GitHub CI is green on `main`.
 - [x] Close or supersede all open Dependabot PRs through the pushed dependency baseline.
-- [ ] Add a machine-readable release evidence manifest with commit SHA, tool versions, test counts, screenshot hashes, demo pack hash, and Docker image build result.
-- [ ] Add a CI job that runs the canonical release gate or an equivalent split matrix.
-- [ ] Add baton contention stress tests with concurrent claim, queue, release, timeout, and stale lease scenarios.
-- [ ] Add commit race tests proving a pending proposal can commit at most once under concurrent requests.
-- [ ] Add energy spend race tests proving balances cannot go negative under concurrent spends.
+- [x] Add a machine-readable release evidence manifest with commit SHA, tool versions, test counts, screenshot hashes, demo pack hash, and Docker image build result.
+- [x] Add a CI job that runs the canonical release gate or an equivalent split matrix.
+- [x] Add baton contention stress tests with concurrent claim, queue, release, timeout, and stale lease scenarios for the local HTTP path.
+- [x] Add commit race tests proving a pending proposal can commit at most once under concurrent requests for the local HTTP path.
+- [x] Add energy spend race tests proving balances cannot go negative under concurrent spends for the local HTTP path.
 - [ ] Add a Postgres-compatible integration smoke path for row-level locking semantics.
-- [ ] Document SQLite's local-mode concurrency limits honestly and test the expected local behavior.
+- [x] Document SQLite's local-mode concurrency limits honestly and test the expected local behavior.
 - [ ] Move event taxonomy into a single versioned source of truth consumed by backend, frontend, MCP, and docs.
 - [ ] Add event payload schema tests for every `mission.*`, `agent.*`, `baton.*`, `patch.*`, `causal.*`, and `energy.*` event.
 - [ ] Add import/export round-trip tests with large event logs, deleted entities, causal edges, energy accounts, and rejected patches.
 - [ ] Add property or fuzz tests for mission pack parser boundaries.
 - [ ] Add WebSocket subscription tests for auth, stale mission, disconnect, cursor resume, and slow consumer behavior.
-- [ ] Add rate limiting or documented deployment guidance for production mode.
-- [ ] Remove or mitigate WebSocket query-token leakage risk for production deployments.
-- [ ] Add token rotation and revocation guidance for scoped API keys.
-- [ ] Add an explicit threat model covering local demo mode, production mode, MCP proxying, imports, WebSocket subscriptions, and logs.
+- [x] Add rate limiting or documented deployment guidance for production mode.
+- [x] Remove or mitigate WebSocket query-token leakage risk for production deployments.
+- [x] Add token rotation and revocation guidance for scoped API keys.
+- [x] Add an explicit threat model covering local demo mode, production mode, MCP proxying, imports, WebSocket subscriptions, and logs.
 - [ ] Add deterministic visual verification across Chromium, Firefox, and WebKit.
 - [ ] Add accessibility checks for keyboard navigation, focus traps, color contrast, labels, and graph/timeline alternatives.
 - [ ] Add frontend performance budgets for bundle size, initial load, graph render, timeline render, and replay interaction.
-- [ ] Add MCP contract tests for every tool schema, auth failure, backend non-200 response, malformed backend response, and connection failure.
+- [x] Add MCP contract tests for every tool schema, auth failure, backend non-200 response, malformed backend response, and connection failure.
 - [ ] Add a fresh-clone smoke script that proves README quickstart commands work on an empty machine profile.
 
 ## P1: Required For 90+

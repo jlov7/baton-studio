@@ -6,6 +6,15 @@ import type { EventEnvelope } from "@/lib/api/types";
 
 type WSStatus = "connecting" | "connected" | "disconnected";
 
+function encodeProtocolToken(token: string): string {
+  const bytes = new TextEncoder().encode(token);
+  let binary = "";
+  bytes.forEach((byte) => {
+    binary += String.fromCharCode(byte);
+  });
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/u, "");
+}
+
 export function useWebSocket(
   missionId: string | null,
   onEvent?: (event: EventEnvelope) => void,
@@ -25,8 +34,12 @@ export function useWebSocket(
     if (!missionId) return;
     setStatus("connecting");
 
-    const token = BATON_API_KEY ? `?token=${encodeURIComponent(BATON_API_KEY)}` : "";
-    const ws = new WebSocket(`${WS_URL}/ws/${missionId}${token}`);
+    const protocols = BATON_API_KEY
+      ? ["baton.auth", `baton.token.${encodeProtocolToken(BATON_API_KEY)}`]
+      : undefined;
+    const ws = protocols
+      ? new WebSocket(`${WS_URL}/ws/${missionId}`, protocols)
+      : new WebSocket(`${WS_URL}/ws/${missionId}`);
     wsRef.current = ws;
 
     ws.onopen = () => {

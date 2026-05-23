@@ -1,0 +1,22 @@
+# Release Evidence
+
+`make release-gate` writes a machine-readable release manifest to `dist/release-evidence.json` and a matching SHA-256 file to `dist/release-evidence.sha256`.
+
+The manifest records:
+
+- current commit and working tree status
+- Python, uv, Node, pnpm, Docker, and Docker Compose versions
+- collected backend, MCP, and Playwright test counts
+- gates included in the release sequence
+- hashes for UI screenshots, demo pack, and rendered Docker Compose config
+- local Docker image IDs for backend and frontend builds
+
+`dist/` is intentionally ignored. The manifest is a per-run evidence artifact, not a committed source file. Generate it from the exact commit being evaluated:
+
+```bash
+make release-gate
+cat dist/release-evidence.json
+shasum -a 256 -c dist/release-evidence.sha256
+```
+
+After a successful release gate, `make evidence` can regenerate only the manifest from the current artifacts.

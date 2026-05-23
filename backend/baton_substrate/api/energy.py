@@ -9,6 +9,7 @@ from baton_substrate.models.energy import (
     EnergySpendRequest,
     EnergySpendResponse,
 )
+from baton_substrate.services.concurrency import mission_write_lock
 from baton_substrate.services import energy_service
 
 router = APIRouter(
@@ -32,15 +33,16 @@ async def spend_energy(
     mission_id: str,
     req: EnergySpendRequest,
 ) -> EnergySpendResponse:
-    async with db_engine.get_db() as db:
-        try:
-            return await energy_service.spend(
-                db,
-                mission_id,
-                req.actor_id,
-                req.amount,
-                req.reason,
-            )
-        except ValueError as e:
-            status_code = 409 if "Insufficient energy" in str(e) else 400
-            raise HTTPException(status_code=status_code, detail=str(e)) from e
+    async with mission_write_lock(mission_id):
+        async with db_engine.get_db() as db:
+            try:
+                return await energy_service.spend(
+                    db,
+                    mission_id,
+                    req.actor_id,
+                    req.amount,
+                    req.reason,
+                )
+            except ValueError as e:
+                status_code = 409 if "Insufficient energy" in str(e) else 400
+                raise HTTPException(status_code=status_code, detail=str(e)) from e

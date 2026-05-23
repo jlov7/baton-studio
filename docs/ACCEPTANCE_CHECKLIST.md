@@ -40,11 +40,11 @@ This checklist is the practical definition of done for the current local-first r
 
 ## Not Yet Frontier Acceptance
 
-- [ ] Concurrent baton contention is stress-tested.
-- [ ] Concurrent commit idempotency is stress-tested.
-- [ ] Concurrent energy spend cannot drive negative balances under stress.
+- [x] Concurrent baton contention is stress-tested for the HTTP local-mode path.
+- [x] Concurrent commit idempotency is stress-tested for the HTTP local-mode path.
+- [x] Concurrent energy spend cannot drive negative balances under HTTP local-mode stress.
 - [ ] Event taxonomy is generated from one source of truth.
 - [ ] MCP has full tool-by-tool contract coverage.
 - [ ] Cross-browser visual verification is deterministic.
 - [ ] Accessibility and frontend performance budgets are enforced in CI.
-- [ ] Release evidence manifest records commit, tool versions, artifact hashes, and gate output.
+- [x] Release evidence manifest records commit, tool versions, artifact hashes, and gate output.

@@ -12,7 +12,7 @@ This spec is the contract between the Control Room UI, MCP server, and SDK wrapp
 Authorization: Bearer <token>
 ```
 
-WebSocket clients can use either the same `Authorization` header or `?token=<token>`. `/health`, `/ready`, `/docs`, `/redoc`, and `/openapi.json` remain public. CORS is configured by `BATON_CORS_ORIGINS` as a comma-separated list; wildcard origins are not used in production.
+WebSocket clients can use the same `Authorization` header, browser-safe `Sec-WebSocket-Protocol` auth, or the compatibility `?token=<token>` fallback. Browser clients should prefer subprotocol auth so tokens do not appear in URLs or routine proxy logs. `/health`, `/ready`, `/docs`, `/redoc`, and `/openapi.json` remain public. CORS is configured by `BATON_CORS_ORIGINS` as a comma-separated list; wildcard origins are not used in production.
 
 `BATON_API_KEY` is a single admin token. `BATON_API_KEYS` supports scoped tokens in `token:role,token:role` form. Roles are `reader`, `operator`, and `admin`.
 
@@ -294,6 +294,10 @@ Duplicate mission IDs return `409`; invalid packs return `400`; oversized upload
 
 ### WebSocket /ws/{mission_id}
 
-Server emits Event envelopes for the mission. In production mode, authenticate with `Authorization: Bearer <token>` or `?token=<token>`.
+Server emits Event envelopes for the mission. In production mode, authenticate with one of:
+
+- `Authorization: Bearer <token>` for clients that can set WebSocket headers.
+- `Sec-WebSocket-Protocol: baton.auth, baton.token.<base64url-token>` for browser clients.
+- `?token=<token>` only as a compatibility fallback; production proxies should strip query strings from logs if this is used.
 
 Clients may send any text frame to keep the socket alive; subscription is scoped by the URL mission ID.

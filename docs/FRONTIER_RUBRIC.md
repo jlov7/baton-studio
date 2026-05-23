@@ -55,11 +55,11 @@ The last cap is not a blocker for autonomous engineering work. It is a blocker f
 
 ## Current Score
 
-Current strict autonomous repo score after the dependency hardening pass is **72/100**. The local release gate passed on May 23, 2026; GitHub CI still has to confirm the pushed commit.
+Current strict autonomous repo score after the concurrency and evidence pass is **78/100**. The remaining cap is driven by missing event payload schemas, Postgres-compatible concurrency evidence, broader WebSocket tests, cross-browser visual verification, and a real research evaluation harness.
 
 That score is deliberately lower than a normal product-readiness score. Baton Studio is a strong local-first product prototype, but frontier-grade scrutiny requires stronger concurrency, adversarial, reproducibility, performance, and evaluation evidence.
 
-## The Path From 72 To 100
+## The Path From 78 To 100
 
 The score does not rise through prose. It rises only when a blocker has:
 

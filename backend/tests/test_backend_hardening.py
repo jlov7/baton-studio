@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+import base64
 import io
 import json
 import zipfile
@@ -10,14 +12,22 @@ from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from baton_substrate.api.security import _token_from_subprotocol
 from baton_substrate.config import settings
-from baton_substrate.db.schema import EventRow, MissionRow, PatchRow
+from baton_substrate.db.schema import EnergyAccountRow, EventRow, MissionRow, PatchRow
 from baton_substrate.models.common import Actor
 from baton_substrate.services import event_service, export_service, world_service
 
 
-async def _create_mission(client: AsyncClient, title: str = "Hardening") -> str:
-    response = await client.post("/missions", json={"title": title, "energy_budget": 5})
+async def _create_mission(
+    client: AsyncClient,
+    title: str = "Hardening",
+    energy_budget: int = 5,
+) -> str:
+    response = await client.post(
+        "/missions",
+        json={"title": title, "energy_budget": energy_budget},
+    )
     assert response.status_code == 200
     return str(response.json()["mission_id"])
 
@@ -320,3 +330,168 @@ async def test_event_cursor_handles_same_timestamp_ordering(db: AsyncSession) ->
     second_page, next_cursor = await event_service.query(db, mission_id, after=cursor, limit=2)
     assert [event.event_id for event in second_page] == ["evt_c"]
     assert next_cursor is None
+
+
+async def test_concurrent_baton_claims_are_serialized(api_client: AsyncClient) -> None:
+    mission_id = await _create_mission(api_client, energy_budget=100)
+    actor_ids = [f"agent-{index}" for index in range(8)]
+
+    responses = await asyncio.gather(
+        *[
+            api_client.post(
+                f"/missions/{mission_id}/baton/claim",
+                json={"actor_id": actor_id},
+            )
+            for actor_id in actor_ids
+        ]
+    )
+
+    assert all(response.status_code == 200 for response in responses)
+    state = (await api_client.get(f"/missions/{mission_id}/baton")).json()
+    holders_and_queue = [state["holder"], *state["queue"]]
+    assert set(holders_and_queue) == set(actor_ids)
+    assert len(holders_and_queue) == len(actor_ids)
+
+    import baton_substrate.db.engine as db_engine
+
+    async with db_engine.get_db() as db:
+        events = (
+            (
+                await db.execute(
+                    select(EventRow).where(
+                        EventRow.mission_id == mission_id,
+                        EventRow.type.in_(["baton.claimed", "baton.queued"]),
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        assert len(events) == len(actor_ids)
+
+
+async def test_expired_baton_lease_promotes_queue_under_http_lock(
+    api_client: AsyncClient,
+) -> None:
+    mission_id = await _create_mission(api_client, energy_budget=100)
+    await api_client.post(
+        f"/missions/{mission_id}/baton/claim",
+        json={"actor_id": "atlas", "lease_ms": 1},
+    )
+    await api_client.post(f"/missions/{mission_id}/baton/claim", json={"actor_id": "sentinel"})
+    await asyncio.sleep(0.01)
+
+    response = await api_client.post(
+        f"/missions/{mission_id}/baton/claim",
+        json={"actor_id": "meridian"},
+    )
+
+    assert response.status_code == 200
+    state = response.json()
+    assert state["holder"] == "sentinel"
+    assert state["queue"] == ["meridian"]
+
+
+async def test_concurrent_commit_is_idempotent_and_spends_energy_once(
+    api_client: AsyncClient,
+) -> None:
+    mission_id = await _create_mission(api_client, energy_budget=100)
+    await _register_evidence_type(mission_id)
+    await api_client.post(
+        f"/missions/{mission_id}/agents",
+        json={"actor_id": "atlas", "display_name": "Atlas", "role": "researcher"},
+    )
+    await api_client.post(f"/missions/{mission_id}/baton/claim", json={"actor_id": "atlas"})
+    proposal = await api_client.post(
+        f"/missions/{mission_id}/patches/propose",
+        json={
+            "actor_id": "atlas",
+            "patch": {
+                "ops": [
+                    {
+                        "op": "upsert",
+                        "type": "Evidence",
+                        "id": "ev-race",
+                        "value": {"claim": "Concurrent commits must collapse to one write"},
+                    }
+                ]
+            },
+        },
+    )
+    proposal_id = proposal.json()["proposal_id"]
+
+    responses = await asyncio.gather(
+        *[
+            api_client.post(
+                f"/missions/{mission_id}/patches/commit",
+                json={"actor_id": "atlas", "proposal_id": proposal_id},
+            )
+            for _ in range(2)
+        ]
+    )
+
+    assert [response.status_code for response in responses] == [200, 200]
+    committed_flags = [response.json()["committed"] for response in responses]
+    assert committed_flags.count(True) == 1
+    assert committed_flags.count(False) == 1
+
+    import baton_substrate.db.engine as db_engine
+
+    async with db_engine.get_db() as db:
+        patch = (
+            await db.execute(select(PatchRow).where(PatchRow.proposal_id == proposal_id))
+        ).scalar_one()
+        committed_events = (
+            (
+                await db.execute(
+                    select(EventRow).where(
+                        EventRow.mission_id == mission_id,
+                        EventRow.type == "patch.committed",
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        account = (
+            await db.execute(
+                select(EnergyAccountRow).where(
+                    EnergyAccountRow.mission_id == mission_id,
+                    EnergyAccountRow.actor_id == "atlas",
+                )
+            )
+        ).scalar_one()
+
+    assert patch.status == "committed"
+    assert len(committed_events) == 1
+    assert account.balance == 90
+
+
+async def test_concurrent_energy_spend_cannot_go_negative(api_client: AsyncClient) -> None:
+    mission_id = await _create_mission(api_client, energy_budget=20)
+    await api_client.post(
+        f"/missions/{mission_id}/agents",
+        json={"actor_id": "atlas", "display_name": "Atlas", "role": "researcher"},
+    )
+
+    responses = await asyncio.gather(
+        *[
+            api_client.post(
+                f"/missions/{mission_id}/energy/spend",
+                json={"actor_id": "atlas", "amount": 15, "reason": "race"},
+            )
+            for _ in range(2)
+        ]
+    )
+
+    status_codes = sorted(response.status_code for response in responses)
+    assert status_codes == [200, 409]
+    balance = (await api_client.get(f"/missions/{mission_id}/energy/atlas")).json()
+    assert balance["balance"] == 5
+
+
+def test_websocket_subprotocol_token_parser() -> None:
+    encoded = base64.urlsafe_b64encode(b"secret-token").decode("ascii").rstrip("=")
+
+    assert _token_from_subprotocol(f"baton.auth, baton.token.{encoded}") == "secret-token"
+    assert _token_from_subprotocol("baton.auth, baton.token.not-valid-***") is None

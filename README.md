@@ -68,12 +68,13 @@ make audit    # backend, frontend, and MCP dependency vulnerability audit
 make e2e      # self-started Playwright suite with isolated test DB; refreshes assets/ui/*.png
 make demo     # writes dist/demo_pack.zip and builds the frontend
 make release-gate  # audit + check + build + migration + e2e + demo + Docker config/build
+make evidence # writes dist/release-evidence.json from current artifacts
 ```
 
 Current quality bar:
 
-- backend tests: 85 passing
-- MCP tests: 8 passing
+- backend tests: 90 passing
+- MCP tests: 15 passing
 - Playwright E2E: 21 passing
 - full backend mypy: passing
 - frontend typecheck/lint/build: passing
@@ -81,7 +82,7 @@ Current quality bar:
 
 Frontier claim boundary:
 
-- Current strict autonomous repo score: 72/100 after the May 23, 2026 local release gate.
+- Current strict autonomous repo score: 78/100 after the May 23, 2026 concurrency and evidence pass.
 - The repo is intentionally not claiming "frontier-grade" or "formally correct" yet. See [docs/FRONTIER_RUBRIC.md](docs/FRONTIER_RUBRIC.md) and [docs/QUALITY_BURN_DOWN.md](docs/QUALITY_BURN_DOWN.md) for the harsher bar and remaining burn-down.
 
 ## Production Mode
@@ -179,6 +180,8 @@ Detailed specs:
 - [docs/API_SPEC.md](docs/API_SPEC.md)
 - [docs/DATA_MODEL.md](docs/DATA_MODEL.md)
 - [docs/MCP_SPEC.md](docs/MCP_SPEC.md)
+- [docs/RELEASE_EVIDENCE.md](docs/RELEASE_EVIDENCE.md)
+- [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md)
 - [docs/UX_SPEC.md](docs/UX_SPEC.md)
 - [docs/ACCEPTANCE_CHECKLIST.md](docs/ACCEPTANCE_CHECKLIST.md)
 

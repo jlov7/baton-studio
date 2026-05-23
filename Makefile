@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: dev backend frontend check audit test e2e demo release-gate clean
+.PHONY: dev backend frontend check audit test e2e demo release-gate evidence clean
 
 dev:
 	@echo "Starting backend + frontend..."
@@ -34,6 +34,9 @@ demo:
 
 release-gate:
 	./scripts/release_gate.sh
+
+evidence:
+	python3 scripts/write_release_manifest.py
 
 clean:
 	rm -rf backend/.venv backend/*.sqlite frontend/node_modules frontend/.next dist

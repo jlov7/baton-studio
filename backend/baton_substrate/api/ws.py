@@ -12,14 +12,14 @@ router = APIRouter(tags=["websocket"])
 
 @router.websocket("/ws/{mission_id}")
 async def mission_ws(websocket: WebSocket, mission_id: str) -> None:
-    await authorize_websocket(websocket)
+    subprotocol = await authorize_websocket(websocket)
     async with db_engine.get_db() as db:
         if not await mission_service.mission_exists(db, mission_id):
             raise WebSocketException(
                 code=status.WS_1008_POLICY_VIOLATION,
                 reason=f"Mission {mission_id} not found",
             )
-    await manager.connect(mission_id, websocket)
+    await manager.connect(mission_id, websocket, subprotocol=subprotocol)
     try:
         while True:
             _ = await websocket.receive_text()

@@ -30,9 +30,13 @@ echo "==> demo pack and frontend build"
 make demo
 
 echo "==> docker compose config"
-docker compose config >/tmp/baton-studio-compose.release-gate.yml
+mkdir -p dist
+docker compose config >dist/docker-compose.rendered.yml
 
 echo "==> docker compose build"
 docker compose build
+
+echo "==> release evidence manifest"
+python3 scripts/write_release_manifest.py
 
 echo "==> release gate passed"

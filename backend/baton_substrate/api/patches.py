@@ -10,6 +10,7 @@ from baton_substrate.models.patch import (
     ProposePatchRequest,
     ProposePatchResponse,
 )
+from baton_substrate.services.concurrency import mission_write_lock
 from baton_substrate.services import baton_service, energy_service, patch_service
 
 router = APIRouter(
@@ -38,38 +39,39 @@ async def commit_patch(
     mission_id: str,
     req: CommitPatchRequest,
 ) -> CommitPatchResponse:
-    async with db_engine.get_db() as db:
-        state = await baton_service.get_state(db, mission_id)
-        if state.holder != req.actor_id:
-            raise HTTPException(
-                status_code=403,
-                detail=f"Actor {req.actor_id} does not hold the baton (holder: {state.holder})",
-            )
-        energy_cost = await patch_service.estimate_commit_energy_cost(
-            db,
-            mission_id,
-            req.proposal_id,
-        )
-        try:
-            if energy_cost:
-                await energy_service.ensure_can_spend(db, mission_id, req.actor_id, energy_cost)
-        except ValueError as exc:
-            raise HTTPException(status_code=409, detail=str(exc)) from exc
-        result = await patch_service.commit(
-            db,
-            mission_id,
-            req.actor_id,
-            req.proposal_id,
-        )
-        if result.committed:
-            try:
-                await energy_service.spend(
-                    db,
-                    mission_id,
-                    req.actor_id,
-                    energy_cost,
-                    "patch_commit",
+    async with mission_write_lock(mission_id):
+        async with db_engine.get_db() as db:
+            state = await baton_service.get_state(db, mission_id)
+            if state.holder != req.actor_id:
+                raise HTTPException(
+                    status_code=403,
+                    detail=f"Actor {req.actor_id} does not hold the baton (holder: {state.holder})",
                 )
+            energy_cost = await patch_service.estimate_commit_energy_cost(
+                db,
+                mission_id,
+                req.proposal_id,
+            )
+            try:
+                if energy_cost:
+                    await energy_service.ensure_can_spend(db, mission_id, req.actor_id, energy_cost)
             except ValueError as exc:
                 raise HTTPException(status_code=409, detail=str(exc)) from exc
-        return result
+            result = await patch_service.commit(
+                db,
+                mission_id,
+                req.actor_id,
+                req.proposal_id,
+            )
+            if result.committed:
+                try:
+                    await energy_service.spend(
+                        db,
+                        mission_id,
+                        req.actor_id,
+                        energy_cost,
+                        "patch_commit",
+                    )
+                except ValueError as exc:
+                    raise HTTPException(status_code=409, detail=str(exc)) from exc
+            return result

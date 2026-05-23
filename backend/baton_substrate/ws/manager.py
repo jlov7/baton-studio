@@ -14,8 +14,8 @@ class ConnectionManager:
         self._connections: dict[str, list[WebSocket]] = defaultdict(list)
         self._lock = asyncio.Lock()
 
-    async def connect(self, mission_id: str, ws: WebSocket) -> None:
-        await ws.accept()
+    async def connect(self, mission_id: str, ws: WebSocket, subprotocol: str | None = None) -> None:
+        await ws.accept(subprotocol=subprotocol)
         async with self._lock:
             self._connections[mission_id].append(ws)
 
