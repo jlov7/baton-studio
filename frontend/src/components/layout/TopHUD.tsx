@@ -33,7 +33,9 @@ export function TopHUD() {
           )}
         </div>
         <div className="mt-0.5 hidden items-center gap-2 text-[11px] text-zinc-500 sm:flex">
-          <span className="font-mono">{mission?.mission_id ?? "local-first substrate"}</span>
+          <span className="font-mono" data-release-volatile={mission ? "true" : undefined}>
+            {mission?.mission_id ?? "local-first substrate"}
+          </span>
           {mission && <span>{agents.length} agents</span>}
         </div>
       </div>

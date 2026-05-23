@@ -35,6 +35,9 @@ make e2e
 echo "==> frontend quality gate"
 make frontend-quality
 
+echo "==> release artifact freshness"
+make release-artifacts
+
 echo "==> demo pack and frontend build"
 make demo
 

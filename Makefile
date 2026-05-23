@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: dev backend frontend check audit test e2e demo frontend-quality validate-mission-pack verify-mission-pack-replay repo-hygiene performance-profile docker-image-scan docker-smoke backup-restore-drill benchmark examples release-gate evidence postgres-smoke fresh-clone-smoke clean
+.PHONY: dev backend frontend check audit test e2e demo frontend-quality validate-mission-pack verify-mission-pack-replay repo-hygiene release-artifacts performance-profile docker-image-scan docker-smoke backup-restore-drill benchmark examples release-gate evidence postgres-smoke fresh-clone-smoke clean
 
 dev:
 	@echo "Starting backend + frontend..."
@@ -40,6 +40,9 @@ verify-mission-pack-replay:
 
 repo-hygiene:
 	python3 scripts/repo_hygiene.py --out dist/repo-hygiene.json
+
+release-artifacts:
+	python3 scripts/check_release_artifacts.py --out dist/release-artifacts.json
 
 performance-profile:
 	cd frontend && pnpm install --frozen-lockfile && pnpm build

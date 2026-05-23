@@ -10,12 +10,10 @@ const EDGE_COLORS: Record<string, string> = {
 
 export function getEdgeStyle(edgeType: string) {
   const color = EDGE_COLORS[edgeType] ?? "#52525b";
-  const dashed = edgeType === "contradicts" || edgeType === "invalidates";
 
   return {
     stroke: color,
     strokeWidth: 1.5,
-    strokeDasharray: dashed ? "5 3" : undefined,
   };
 }
 

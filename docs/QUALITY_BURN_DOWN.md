@@ -44,6 +44,7 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 - [x] Added `make verify-mission-pack-replay`: deterministic mission-pack replay and invariant verification with a JSON report artifact.
 - [x] Added `make repo-hygiene`: tracked-file secret scan, local Markdown link checker, GitHub Actions allowlist policy, and JSON report artifact.
 - [x] Added `make performance-profile`: production frontend bundle budget profile and in-process backend API latency profile.
+- [x] Added `make release-artifacts`: diagram freshness, screenshot integrity, local PNG drift checks, and CI-safe raster validation.
 - [x] Added `make docker-image-scan`: Trivy high/critical known-CVE scan for built backend/frontend images.
 - [x] Added `make docker-smoke`: random-port backend readiness and frontend deep-link smoke for built images.
 
@@ -119,7 +120,7 @@ These are autonomous blockers. They do not require external humans, only enginee
 - [x] Add a public schema changelog for `mission_pack.schema_version`.
 - [x] Add generated API examples that are executed in CI.
 - [x] Add generated MCP examples that are executed in CI.
-- [ ] Add release artifact freshness checks for diagrams and UI screenshots.
+- [x] Add release artifact freshness checks for diagrams and UI screenshots.
 - [ ] Add UI tests for all empty, loading, error, offline backend, stale mission, and unauthorized production states.
 - [ ] Add mobile keyboard and small-screen overflow tests beyond the current basic mobile screenshots.
 - [ ] Add graph no-blank-canvas checks with machine-readable node and edge counts.
@@ -153,6 +154,7 @@ The current verification surface is good but not yet sufficient for a frontier c
 - `make check`: backend lint, format check, full mypy, backend tests, frontend audit/lint/typecheck, MCP tests.
 - `make audit`: backend, frontend, and MCP dependency vulnerability audit.
 - `make repo-hygiene`: high-signal tracked-file secret scan, local Markdown link check, and GitHub Actions allowlist policy.
+- `make release-artifacts`: diagram freshness, screenshot integrity, local PNG drift checks, and CI-safe raster validation.
 - `make performance-profile`: frontend bundle budget profile and in-process backend API timing profile.
 - `docker compose build && make docker-image-scan`: high/critical known-CVE scan for built backend/frontend images.
 - `make docker-smoke`: random-port runtime smoke for built backend/frontend images.

@@ -66,6 +66,7 @@ make dev      # backend + frontend in watch mode
 make check    # backend ruff/format/full mypy/tests + frontend audit/lint/typecheck + MCP tests
 make audit    # backend, frontend, and MCP dependency vulnerability audit
 make repo-hygiene # tracked-file secret scan + local docs links + GitHub Actions policy
+make release-artifacts # diagram freshness + screenshot integrity; local runs catch PNG drift
 make performance-profile # frontend bundle and in-process backend API timing profile
 make docker-image-scan # high/critical CVE scan for built backend/frontend images
 make docker-smoke # random-port runtime smoke for built backend/frontend images
@@ -77,7 +78,7 @@ make verify-mission-pack-replay # replay-check dist/demo_pack.zip and write dist
 make backup-restore-drill # prove SQLite and mission-pack restore paths on an isolated mission
 make benchmark # deterministic coordination benchmark against scratchpad/message-passing baselines
 make examples # execute API and MCP examples and write JSON artifacts
-make release-gate  # audit + check + build + migration + e2e + frontend-quality + demo + schema/replay + backup/restore + benchmark + examples + Docker
+make release-gate  # audit + check + build + migration + e2e + frontend-quality + artifact freshness + demo + schema/replay + backup/restore + benchmark + examples + Docker
 make evidence # writes dist/release-evidence.json from current artifacts
 make postgres-smoke # Postgres migration + row-lock integration smoke
 make fresh-clone-smoke # clean clone with isolated cache/home running check + demo
@@ -85,7 +86,7 @@ make fresh-clone-smoke # clean clone with isolated cache/home running check + de
 
 Current quality bar:
 
-- backend tests: 116 passing
+- backend tests: 121 passing
 - MCP tests: 17 passing
 - Playwright E2E: 21 passing
 - Frontend quality: 3 cross-browser projects passing
@@ -93,6 +94,7 @@ Current quality bar:
 - frontend typecheck/lint/build: passing
 - backend/frontend/MCP dependency audits: passing
 - repo hygiene scan: passing
+- release artifact freshness: passing
 - performance profile: passing
 - Docker image scan: passing
 - Docker runtime smoke: passing

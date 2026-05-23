@@ -41,7 +41,12 @@ export function HeroPanel({
             >
               {mission.status}
             </span>
-            <span className="font-mono text-[11px] text-zinc-500">{mission.mission_id}</span>
+            <span
+              className="font-mono text-[11px] text-zinc-500"
+              data-release-volatile="true"
+            >
+              {mission.mission_id}
+            </span>
           </div>
 
           <h1 className="mt-3 text-xl font-semibold text-zinc-50 md:text-2xl">

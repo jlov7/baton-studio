@@ -32,7 +32,10 @@ export function EventCard({ event, onClick }: EventCardProps) {
           <span className="text-xs font-medium text-zinc-200">
             {eventDisplayLabel(event.type)}
           </span>
-          <span className="text-[10px] text-zinc-600 font-mono ml-auto shrink-0">
+          <span
+            className="text-[10px] text-zinc-600 font-mono ml-auto shrink-0"
+            data-release-volatile="true"
+          >
             {formatDate(event.ts)}
           </span>
         </div>
@@ -41,7 +44,7 @@ export function EventCard({ event, onClick }: EventCardProps) {
           {"entity_id" in event.payload && (
             <>
               <span>&middot;</span>
-              <span className="font-mono truncate">
+              <span className="font-mono truncate" data-release-volatile="true">
                 {String(event.payload.entity_id)}
               </span>
             </>
@@ -49,7 +52,7 @@ export function EventCard({ event, onClick }: EventCardProps) {
           {"proposal_id" in event.payload && (
             <>
               <span>&middot;</span>
-              <span className="font-mono truncate">
+              <span className="font-mono truncate" data-release-volatile="true">
                 {String(event.payload.proposal_id)}
               </span>
             </>

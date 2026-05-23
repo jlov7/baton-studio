@@ -15,6 +15,9 @@ export function useGraphLayout(graph: CausalGraphSnapshot | null): LayoutResult 
     if (!graph || graph.nodes.length === 0) {
       return { nodes: [], edges: [] };
     }
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // Simple grid layout with type-based grouping
     const typeGroups: Record<string, typeof graph.nodes> = {};
@@ -54,7 +57,7 @@ export function useGraphLayout(graph: CausalGraphSnapshot | null): LayoutResult 
       labelStyle: { fill: "#71717a", fontSize: 10 },
       labelBgStyle: { fill: "#18181b", fillOpacity: 0.9 },
       labelBgPadding: [4, 2] as [number, number],
-      animated: e.edge_type === "invalidates",
+      animated: e.edge_type === "invalidates" && !reduceMotion,
     }));
 
     return { nodes, edges };

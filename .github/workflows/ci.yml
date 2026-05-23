@@ -92,6 +92,9 @@ jobs:
       - name: Run Playwright
         run: make e2e
 
+      - name: Verify release artifacts
+        run: make release-artifacts
+
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -99,6 +102,8 @@ jobs:
           path: |
             frontend/playwright-report
             frontend/test-results
+            assets/ui
+            dist/release-artifacts.json
 
   frontend-quality:
     name: Frontend Quality

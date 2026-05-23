@@ -82,6 +82,7 @@ def main() -> None:
     artifact_paths = screenshot_paths + [
         DIST / "demo_pack.zip",
         DIST / "repo-hygiene.json",
+        DIST / "release-artifacts.json",
         DIST / "performance-profile.json",
         DIST / "docker-image-scan.json",
         DIST / "docker-smoke.json",
@@ -142,6 +143,7 @@ def main() -> None:
             "fresh SQLite alembic upgrade head",
             "make e2e",
             "make frontend-quality",
+            "make release-artifacts",
             "make demo",
             "make validate-mission-pack",
             "make verify-mission-pack-replay",
