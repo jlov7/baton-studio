@@ -117,6 +117,11 @@ def main() -> None:
                 ROOT / "frontend",
                 r"Total: (\d+) tests",
             ),
+            "frontend_quality": collected_tests(
+                ["pnpm", "exec", "playwright", "test", "-c", "playwright.quality.config.ts", "--list"],
+                ROOT / "frontend",
+                r"Total: (\d+) tests",
+            ),
         },
         "gates": [
             "make audit",
@@ -124,6 +129,7 @@ def main() -> None:
             "pnpm --dir frontend build",
             "fresh SQLite alembic upgrade head",
             "make e2e",
+            "make frontend-quality",
             "make demo",
             "docker compose config",
             "docker compose build",

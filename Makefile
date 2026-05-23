@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: dev backend frontend check audit test e2e demo release-gate evidence postgres-smoke fresh-clone-smoke clean
+.PHONY: dev backend frontend check audit test e2e demo frontend-quality release-gate evidence postgres-smoke fresh-clone-smoke clean
 
 dev:
 	@echo "Starting backend + frontend..."
@@ -28,6 +28,9 @@ test:
 
 e2e:
 	cd frontend && pnpm install --frozen-lockfile && pnpm exec playwright install chromium && pnpm e2e
+
+frontend-quality:
+	cd frontend && pnpm install --frozen-lockfile && pnpm build && pnpm budget && pnpm exec playwright install chromium firefox webkit && pnpm quality
 
 demo:
 	cd backend && uv sync --extra dev && uv run python -m baton_substrate.scripts.run_demo --out ../dist

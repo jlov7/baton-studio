@@ -6,9 +6,9 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 
 ## Current Position
 
-- Strict autonomous repo score: **82/100** after the May 23, 2026 contract, WebSocket, and Postgres smoke pass.
+- Strict autonomous repo score: **86/100** after the May 23, 2026 frontend quality gate pass.
 - Local-first product maturity: strong prototype with production hardening.
-- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly deterministic visual verification, accessibility/performance budgets, fresh-clone proof, operational drills, and research evaluation.
+- Frontier-lab maturity: not yet. The remaining autonomous gaps are mostly operational drills, deeper replay/causal invariants, generated examples, Docker/action security scanning, and research evaluation.
 - Claim boundary: do not claim "world-class", "frontier-grade", "Karpathy-level", or "formally correct" in public copy until the P0 and P1 lists below are closed with evidence.
 
 ## Closed In This Pass
@@ -35,6 +35,7 @@ For the scoring standard, see [FRONTIER_RUBRIC.md](FRONTIER_RUBRIC.md).
 - [x] Added WebSocket tests for auth, stale mission rejection, disconnect cleanup, cursor replay, and slow consumer removal.
 - [x] Added and passed `make postgres-smoke`, which runs Alembic against Postgres and proves row-lock baton contention semantics.
 - [x] Added and passed `make fresh-clone-smoke` for isolated clone reproducibility.
+- [x] Added and passed `make frontend-quality`: production build, bundle budget, axe checks, keyboard/control checks, graph/timeline alternatives, and Chromium/Firefox/WebKit visual/render assertions.
 
 ## Already Shipped
 
@@ -88,9 +89,9 @@ These are autonomous blockers. They do not require external humans, only enginee
 - [x] Remove or mitigate WebSocket query-token leakage risk for production deployments.
 - [x] Add token rotation and revocation guidance for scoped API keys.
 - [x] Add an explicit threat model covering local demo mode, production mode, MCP proxying, imports, WebSocket subscriptions, and logs.
-- [ ] Add deterministic visual verification across Chromium, Firefox, and WebKit.
-- [ ] Add accessibility checks for keyboard navigation, focus traps, color contrast, labels, and graph/timeline alternatives.
-- [ ] Add frontend performance budgets for bundle size, initial load, graph render, timeline render, and replay interaction.
+- [x] Add deterministic visual verification across Chromium, Firefox, and WebKit.
+- [x] Add accessibility checks for keyboard navigation, focus traps, color contrast, labels, and graph/timeline alternatives.
+- [x] Add frontend performance budgets for bundle size, initial load, graph render, timeline render, and replay interaction.
 - [x] Add MCP contract tests for every tool schema, auth failure, backend non-200 response, malformed backend response, and connection failure.
 - [x] Add a fresh-clone smoke script that proves README quickstart commands work on an empty machine profile.
 
@@ -144,6 +145,7 @@ The current verification surface is good but not yet sufficient for a frontier c
 - `pnpm --dir frontend build`: frontend production build.
 - Fresh SQLite `alembic upgrade head`.
 - `make e2e`: browser E2E and screenshot refresh.
+- `make frontend-quality`: production build, bundle budget, axe checks, and Chromium/Firefox/WebKit quality tests.
 - `make demo`: demo mission pack and production frontend build.
 - `docker compose config`.
 - `make postgres-smoke`: Postgres Compose profile, Alembic upgrade, and row-lock baton contention smoke.

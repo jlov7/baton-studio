@@ -14,6 +14,7 @@ function quote(value: string): string {
 
 export default defineConfig({
   testDir: "./tests",
+  testIgnore: /quality\.spec\.ts/,
   timeout: 60_000,
   fullyParallel: false,
   workers: 1,

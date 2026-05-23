@@ -81,31 +81,34 @@ export default function TimelinePage() {
   }
 
   return (
-    <div className="flex flex-col h-full">
-      <FilterBar
-        activeFilter={filter}
-        onFilterChange={handleFilterChange}
-        eventCount={visibleEvents.length}
-      />
-      <div className="flex items-center gap-3 border-b border-white/[0.08] bg-[#0b0d10]/70 px-4 py-2">
-        <span className="text-[11px] font-semibold uppercase text-zinc-500">Replay</span>
-        <input
-          aria-label="Replay position"
-          type="range"
-          min={0}
-          max={filteredEvents.length}
-          value={replayPosition}
-          onChange={(event) => setReplayIndex(Number(event.target.value))}
-          className="h-1 flex-1 accent-cyan-300"
+    <>
+      <h1 className="sr-only">Timeline</h1>
+      <div className="flex flex-col h-full">
+        <FilterBar
+          activeFilter={filter}
+          onFilterChange={handleFilterChange}
+          eventCount={visibleEvents.length}
         />
-        <span
-          className="w-20 text-right font-mono text-[11px] text-zinc-500"
-          data-testid="timeline-replay-counter"
-        >
-          {replayPosition}/{filteredEvents.length}
-        </span>
+        <div className="flex items-center gap-3 border-b border-white/[0.08] bg-[#0b0d10]/70 px-4 py-2">
+          <span className="text-[11px] font-semibold uppercase text-zinc-500">Replay</span>
+          <input
+            aria-label="Replay position"
+            type="range"
+            min={0}
+            max={filteredEvents.length}
+            value={replayPosition}
+            onChange={(event) => setReplayIndex(Number(event.target.value))}
+            className="h-1 flex-1 accent-cyan-300"
+          />
+          <span
+            className="w-20 text-right font-mono text-[11px] text-zinc-500"
+            data-testid="timeline-replay-counter"
+          >
+            {replayPosition}/{filteredEvents.length}
+          </span>
+        </div>
+        <EventStream events={visibleEvents} onEventClick={handleEventClick} />
       </div>
-      <EventStream events={visibleEvents} onEventClick={handleEventClick} />
-    </div>
+    </>
   );
 }

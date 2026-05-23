@@ -67,7 +67,8 @@ make check    # backend ruff/format/full mypy/tests + frontend audit/lint/typech
 make audit    # backend, frontend, and MCP dependency vulnerability audit
 make e2e      # self-started Playwright suite with isolated test DB; refreshes assets/ui/*.png
 make demo     # writes dist/demo_pack.zip and builds the frontend
-make release-gate  # audit + check + build + migration + e2e + demo + Docker config/build
+make frontend-quality # build + bundle budget + Chromium/Firefox/WebKit quality suite
+make release-gate  # audit + check + build + migration + e2e + frontend-quality + demo + Docker
 make evidence # writes dist/release-evidence.json from current artifacts
 make postgres-smoke # Postgres migration + row-lock integration smoke
 make fresh-clone-smoke # clean clone with isolated cache/home running check + demo
@@ -78,13 +79,14 @@ Current quality bar:
 - backend tests: 104 passing
 - MCP tests: 16 passing
 - Playwright E2E: 21 passing
+- Frontend quality: 3 cross-browser projects passing
 - full backend mypy: passing
 - frontend typecheck/lint/build: passing
 - backend/frontend/MCP dependency audits: passing
 
 Frontier claim boundary:
 
-- Current strict autonomous repo score: 82/100 after the May 23, 2026 contract, WebSocket, and Postgres smoke pass.
+- Current strict autonomous repo score: 86/100 after the May 23, 2026 frontend quality gate pass.
 - The repo is intentionally not claiming "frontier-grade" or "formally correct" yet. See [docs/FRONTIER_RUBRIC.md](docs/FRONTIER_RUBRIC.md) and [docs/QUALITY_BURN_DOWN.md](docs/QUALITY_BURN_DOWN.md) for the harsher bar and remaining burn-down.
 
 ## Production Mode

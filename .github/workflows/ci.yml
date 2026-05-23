@@ -82,6 +82,43 @@ jobs:
             frontend/playwright-report
             frontend/test-results
 
+  frontend-quality:
+    name: Frontend Quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.11"
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: "11.2.2"
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install frontend dependencies
+        run: cd frontend && pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: cd frontend && pnpm exec playwright install --with-deps chromium firefox webkit
+
+      - name: Run frontend quality gate
+        run: make frontend-quality
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: frontend-quality-artifacts
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+
   docker:
     name: Docker Build
     runs-on: ubuntu-latest

@@ -54,28 +54,31 @@ export default function WorldPage() {
   }
 
   return (
-    <div className="flex h-full flex-col md:flex-row">
-      <div className="max-h-72 shrink-0 overflow-y-auto border-b border-white/[0.08] p-3 md:max-h-none md:w-80 md:border-b-0 md:border-r">
-        <h2 className="mb-3 px-3 text-xs font-semibold uppercase text-zinc-500">
-          Entity Types ({world.entity_types.length})
-        </h2>
-        <EntityTypeList
-          types={world.entity_types}
-          entities={world.entities}
-          selectedEntityId={selectedEntity?.entity_id ?? null}
-          onSelectEntity={handleSelectEntity}
-        />
-      </div>
+    <>
+      <h1 className="sr-only">World Model</h1>
+      <div className="flex h-full flex-col md:flex-row">
+        <div className="max-h-72 shrink-0 overflow-y-auto border-b border-white/[0.08] p-3 md:max-h-none md:w-80 md:border-b-0 md:border-r">
+          <h2 className="mb-3 px-3 text-xs font-semibold uppercase text-zinc-500">
+            Entity Types ({world.entity_types.length})
+          </h2>
+          <EntityTypeList
+            types={world.entity_types}
+            entities={world.entities}
+            selectedEntityId={selectedEntity?.entity_id ?? null}
+            onSelectEntity={handleSelectEntity}
+          />
+        </div>
 
-      <div className="flex-1 overflow-y-auto p-4 md:p-6">
-        {selectedEntity ? (
-          <EntityDetailView entity={selectedEntity} />
-        ) : (
-          <div className="flex items-center justify-center h-full text-sm text-zinc-500">
-            Select an entity from the list
-          </div>
-        )}
+        <div className="flex-1 overflow-y-auto p-4 md:p-6">
+          {selectedEntity ? (
+            <EntityDetailView entity={selectedEntity} />
+          ) : (
+            <div className="flex items-center justify-center h-full text-sm text-zinc-500">
+              Select an entity from the list
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -23,6 +23,8 @@ class Settings(BaseSettings):
         "http://127.0.0.1:3000",
         "http://localhost:3100",
         "http://127.0.0.1:3100",
+        "http://localhost:3101",
+        "http://127.0.0.1:3101",
         "http://localhost:8787",
         "http://127.0.0.1:8787",
     ]

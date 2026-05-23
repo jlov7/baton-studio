@@ -26,6 +26,9 @@ echo "==> fresh SQLite migration"
 echo "==> browser e2e"
 make e2e
 
+echo "==> frontend quality gate"
+make frontend-quality
+
 echo "==> demo pack and frontend build"
 make demo
 

@@ -46,6 +46,6 @@ This checklist is the practical definition of done for the current local-first r
 - [x] Concurrent energy spend cannot drive negative balances under HTTP local-mode stress.
 - [x] Event taxonomy is generated from one source of truth.
 - [x] MCP has full tool-by-tool contract coverage.
-- [ ] Cross-browser visual verification is deterministic.
-- [ ] Accessibility and frontend performance budgets are enforced in CI.
+- [x] Cross-browser visual verification is deterministic.
+- [x] Accessibility and frontend performance budgets are enforced in CI.
 - [x] Release evidence manifest records commit, tool versions, artifact hashes, and gate output.

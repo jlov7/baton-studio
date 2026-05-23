@@ -97,23 +97,26 @@ export default function GraphPage() {
   }
 
   return (
-    <div className="flex flex-col h-full">
-      <GraphToolbar
-        activeLens={lens}
-        onLensChange={setLens}
-        onSearch={setQuery}
-        nodeCount={filteredGraph?.nodes.length ?? 0}
-        edgeCount={filteredGraph?.edges.length ?? 0}
-      />
-      <div className="flex-1">
-        <ReactFlowProvider>
-          {filteredGraph && filteredGraph.nodes.length > 0 ? (
-            <CausalGraphCanvas graph={filteredGraph} onNodeClick={handleNodeClick} />
-          ) : (
-            <EmptyState title="No Graph Matches" description="Adjust the active lens or search." />
-          )}
-        </ReactFlowProvider>
+    <>
+      <h1 className="sr-only">Causal Graph</h1>
+      <div className="flex flex-col h-full">
+        <GraphToolbar
+          activeLens={lens}
+          onLensChange={setLens}
+          onSearch={setQuery}
+          nodeCount={filteredGraph?.nodes.length ?? 0}
+          edgeCount={filteredGraph?.edges.length ?? 0}
+        />
+        <div className="flex-1">
+          <ReactFlowProvider>
+            {filteredGraph && filteredGraph.nodes.length > 0 ? (
+              <CausalGraphCanvas graph={filteredGraph} onNodeClick={handleNodeClick} />
+            ) : (
+              <EmptyState title="No Graph Matches" description="Adjust the active lens or search." />
+            )}
+          </ReactFlowProvider>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
