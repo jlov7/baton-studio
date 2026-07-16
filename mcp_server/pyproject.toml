@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "MCP server exposing Baton Studio substrate operations as tools."
 requires-python = ">=3.11"
 dependencies = [
-  "mcp>=1.0",
+  "mcp>=1.28.1",
   "httpx>=0.27",
   "pydantic>=2.6",
   "python-multipart>=0.0.27",
